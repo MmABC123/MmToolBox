@@ -25,7 +25,7 @@
 <p align="center"><sub>♥ 觉得好用？可以在<a href="https://afdian.com/a/mmstudio">爱发电</a>或 <a href="https://buymeacoffee.com/maxmininal">Buy Me a Coffee</a> 赞助</sub></p>
 
 <p align="center">
-  <img src="docs/images/social-preview-zh.png" width="880" alt="MmToolBox：浅色模式的菜单栏弹窗与深色模式的主窗口">
+  <img src="docs/images/social-preview-zh.png" width="880" alt="MmToolBox：浅色模式的监控与风扇视图，深色模式的压缩包窗口与压缩窗口">
 </p>
 
 | <img src="docs/images/mode-auto.svg" width="150" alt="原厂"> | <img src="docs/images/mode-cool.svg" width="150" alt="冷静"> | <img src="docs/images/mode-chill.svg" width="150" alt="清凉"> | <img src="docs/images/mode-manual.svg" width="150" alt="手动"> |
@@ -156,6 +156,12 @@ MmToolBox 自己的模式就是这么来的：我们读出测试机上全部的�
   - 可选 **ZIP**、**7Z**（LZMA2，通常最小）、**TAR.GZ**、**TAR.XZ**。只有一项就用它自己的名字，多项就叫「压缩包」；默认存在第一项旁边（也可以另选位置），从不覆盖已有文件（「压缩包 2.zip」）。
   - ZIP 可以设密码：**AES-256**（加密强，但访达和 Windows 自带的解压打不开，要用 7-Zip、Keka 或 MmToolBox）或**兼容**（老式 ZipCrypto：哪里都能打开，包括访达，但很容易被破解）。
   - 文件名以 UTF-8 存储并打上标记，拿到 Windows 上中文也不会乱码。默认不包含 `.DS_Store`、`._` 文件等 Mac 杂项（可以取消勾选）。符号链接仍是链接，权限和日期都保留；读不了的文件会跳过并提示，不会让整个压缩失败。
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/archive-zh-dark.png"><img src="docs/images/archive-zh-light.png" width="456" alt="压缩包窗口：zip 以目录树展开，可逐项勾选"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/compress-zh-dark.png"><img src="docs/images/compress-zh-light.png" width="390" alt="压缩窗口：格式、文件名、保存位置和可选密码"></picture>
+</p>
+
 - 两者用的都是 macOS 自带的 libarchive，不用另装任何东西。MmToolBox 不会把自己设成压缩包的默认打开方式，双击压缩包仍然交给「归档实用工具」，除非你自己在访达里改。
 - **轻量**：每 2 秒采样一次，只在需要时做耗时的事（闲置时不扫描进程、缓存 SMC 传感器信息、HID 传感器只作后备）。主窗口开着时约占单核 1–2%。
 - **原生与双语**：Swift + SwiftUI + AppKit + IOKit（AppleSMC）+ Mach/libproc + libarchive，内置中/英切换；界面像一张手绘工程图：浅色是绘图纸上的铅笔线，深色是蓝图。

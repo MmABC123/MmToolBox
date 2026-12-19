@@ -171,7 +171,7 @@ struct ArchiveView: View {
                 .font(MmFont.mono(10.5))
                 .foregroundStyle(theme.soft)
                 .frame(width: 76, alignment: .trailing)
-            Text(node.modified.map { $0.formatted(date: .numeric, time: .shortened) } ?? "—")
+            Text(node.modified.map(Self.dateFormatter.string(from:)) ?? "—")
                 .font(MmFont.mono(10.5))
                 .foregroundStyle(theme.soft)
                 .lineLimit(1)
@@ -324,6 +324,15 @@ struct ArchiveView: View {
     }
 
     // MARK: Formatting
+
+    /// One fixed, compact form in both languages: the region's own format can run to “2026/12/19 上午10:24”,
+    /// which doesn't fit the column.
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        return formatter
+    }()
 
     private static let byteFormatter: ByteCountFormatter = {
         let formatter = ByteCountFormatter()

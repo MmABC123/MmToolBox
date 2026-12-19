@@ -25,7 +25,7 @@
 <p align="center"><sub>♥ Like MmToolBox? Sponsor it on <a href="https://buymeacoffee.com/maxmininal">Buy Me a Coffee</a> or <a href="https://afdian.com/a/mmstudio">Afdian (爱发电)</a></sub></p>
 
 <p align="center">
-  <img src="docs/images/social-preview.png" width="880" alt="MmToolBox: the menu bar popover in light mode and the main window in dark mode">
+  <img src="docs/images/social-preview.png" width="880" alt="MmToolBox: the monitor and fan views in light mode, and the archive and compress windows in dark mode">
 </p>
 
 | <img src="docs/images/mode-auto.svg" width="150" alt="Auto"> | <img src="docs/images/mode-cool.svg" width="150" alt="Cool"> | <img src="docs/images/mode-chill.svg" width="150" alt="Chill"> | <img src="docs/images/mode-manual.svg" width="150" alt="Manual"> |
@@ -156,6 +156,12 @@ Whatever you change, keep the safety nets: the 105°C fallback, full speed when 
   - **ZIP**, **7Z** (LZMA2, usually the smallest), **TAR.GZ** or **TAR.XZ**. One item is named after itself, several are called “Archive”; it's saved next to the first item (or wherever you choose) and never overwrites anything (`Archive 2.zip`).
   - ZIP can take a password: **AES-256** (strong, but Archive Utility and Windows' built-in unzip can't open it; 7-Zip, Keka or MmToolBox can) or **Compatible** (the old ZipCrypto scheme: opens anywhere, Finder included, but is easy to crack).
   - File names are stored as UTF-8, flagged as such, so they read correctly on Windows too. `.DS_Store`, `._` files and other Mac clutter are left out unless you untick that. Symlinks stay symlinks, permissions and dates are kept, and an unreadable file is skipped and reported rather than failing the whole archive.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/archive-en-dark.png"><img src="docs/images/archive-en-light.png" width="456" alt="The archive window: a zip opened as a tree with tick boxes"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/compress-en-dark.png"><img src="docs/images/compress-en-light.png" width="390" alt="The compress window: format, name, destination and an optional password"></picture>
+</p>
+
 - Both are built on the libarchive that ships with macOS: nothing extra to install. MmToolBox never makes itself the default app for archives; double-clicks still go to Archive Utility unless you change that in Finder.
 - **Light**: samples every 2 s and only does the expensive work when it matters (no process scan while idle, SMC key lookups cached, HID sensors read only as a fallback). About 1–2% of one core with the window open.
 - **Native and bilingual**: Swift + SwiftUI + AppKit + IOKit (AppleSMC) + Mach/libproc + libarchive, English/Chinese, drawn like a hand-drafted sheet: pencil on grid paper in light mode, a blueprint in dark mode.

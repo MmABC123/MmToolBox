@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 
 /// Developer tool behind `MmToolBox --snapshot <dir> [secondsOfHistory]`: renders the popover and the main
-/// window to PNG (English/Chinese × light/dark, 2×) from live readings, and the four mode curves to SVG,
-/// for the README. Runs with `AppState.isSnapshotMode`, so it never touches the fans or saved preferences.
+/// window to PNG (English/Chinese × light/dark, 2×) from live readings, the archive and compress windows
+/// showing a made-up sample archive, and the four mode curves to SVG, for the README. Runs with `AppState.isSnapshotMode`, so it never touches the fans or saved preferences.
 @MainActor
 enum SnapshotRenderer {
     static func run(outputDirectory: URL, delay: TimeInterval) {
@@ -16,7 +16,9 @@ enum SnapshotRenderer {
         if delay > 0 {
             print("Collecting \(Int(delay))s of readings for the history chart…")
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+        // A run-loop timer, not a main-queue block: the toolbox windows wait for work that reports back on
+        // the main queue, which a block already running there would hold up.
+        Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { _ in MainActor.assumeIsolated {
             for language in [AppLanguage.en, .zh] {
                 state.language = language
                 for isDark in [false, true] {
@@ -26,10 +28,11 @@ enum SnapshotRenderer {
                     render(WindowSnapshot(appState: state, isDark: isDark),
                            to: outputDirectory.appendingPathComponent("window-\(suffix).png"))
                 }
+                renderToolbox(language, state: state, to: outputDirectory)
             }
             print("Wrote README images to \(outputDirectory.path)")
             exit(0)
-        }
+        } }
     }
 
     private static func render<V: View>(_ view: V, to url: URL) {
@@ -40,6 +43,125 @@ enum SnapshotRenderer {
               let tiff = image.tiffRepresentation,
               let bitmap = NSBitmapImageRep(data: tiff),
               let png = bitmap.representation(using: .png, properties: [:]) else {
+            print("Couldn't render \(url.lastPathComponent)")
+            return
+        }
+        try? png.write(to: url)
+    }
+
+    // MARK: - Toolbox windows
+
+    /// The archive and compress windows, filled from a sample folder made up here (so nothing of the
+    /// user's own shows) and zipped with the app's own compressor.
+    private static func renderToolbox(_ language: AppLanguage, state: AppState, to directory: URL) {
+        let zh = language == .zh
+        let work = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MmToolBox-snapshot-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: work) }
+        let kit = zh ? "设计素材" : "Design kit"
+        let sample = work.appendingPathComponent(kit, isDirectory: true)
+        let files: [(String, Int, Int)] = zh
+            ? [("品牌/logo.svg", 18_400, 3), ("品牌/logo-深色.svg", 18_900, 3), ("品牌/配色.pdf", 412_000, 9),
+               ("照片/封面.jpg", 2_480_000, 12), ("照片/团队合影.jpg", 3_150_000, 12), ("照片/办公室.heic", 1_720_000, 14),
+               ("字体/Inter-Regular.otf", 310_000, 20), ("字体/Inter-Bold.otf", 318_000, 20), ("说明.md", 4_200, 2)]
+            : [("Brand/logo.svg", 18_400, 3), ("Brand/logo-dark.svg", 18_900, 3), ("Brand/colors.pdf", 412_000, 9),
+               ("Photos/cover.jpg", 2_480_000, 12), ("Photos/team.jpg", 3_150_000, 12), ("Photos/office.heic", 1_720_000, 14),
+               ("Fonts/Inter-Regular.otf", 310_000, 20), ("Fonts/Inter-Bold.otf", 318_000, 20), ("README.md", 4_200, 2)]
+        let calendar = Calendar(identifier: .gregorian)
+        for (path, size, day) in files {
+            let url = sample.appendingPathComponent(path)
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            FileManager.default.createFile(atPath: url.path, contents: Data(count: size))
+            let date = calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 10, minute: 24 + day))!
+            try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        }
+        let folderDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 16, minute: 5))!
+        for folder in Set(files.map { ($0.0 as NSString).deletingLastPathComponent }) {
+            let url = folder.isEmpty ? sample : sample.appendingPathComponent(folder)
+            try? FileManager.default.setAttributes([.modificationDate: folderDate], ofItemAtPath: url.path)
+        }
+        try? FileManager.default.setAttributes([.modificationDate: folderDate], ofItemAtPath: sample.path)
+        let zip = work.appendingPathComponent(kit + ".zip")
+        guard let scan = try? CompressEngine.scan([sample], excludingClutter: true, cancel: CancelToken()),
+              (try? CompressEngine.compress(scan, to: zip, format: .zip, password: nil, encryption: .aes256,
+                                            cancel: CancelToken(), progress: { _ in })) != nil else {
+            print("Couldn't make the sample archive")
+            return
+        }
+        let downloads = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Downloads")
+
+        // Archive window: Brand and Photos open, the dark logo unticked, the cover focused.
+        let archive = ArchiveSession(url: zip)
+        waitUntil { archive.phase != .loading }
+        guard archive.phase == .ready else {
+            print("Couldn't open the sample archive")
+            return
+        }
+        archive.destination = downloads
+        func node(_ name: String) -> Int? { archive.nodes.firstIndex { $0.name == name } }
+        for folder in zh ? ["品牌", "照片"] : ["Brand", "Photos"] {
+            if let id = node(folder) { archive.setExpanded(id, true) }
+        }
+        if let id = node(zh ? "logo-深色.svg" : "logo-dark.svg") { archive.toggleChecked(id) }
+        if let id = node(zh ? "字体" : "Fonts") { archive.toggleChecked(id) }
+        archive.focused = node(zh ? "封面.jpg" : "cover.jpg")
+
+        // Compress window: a folder and a note, going into a password-protected zip.
+        let compress = CompressSession(sources: [sample.appendingPathComponent(zh ? "照片" : "Photos"),
+                                                 sample.appendingPathComponent(zh ? "说明.md" : "README.md")]) {
+            state.t.defaultArchiveName
+        }
+        compress.folderLabelOverride = "~/Desktop/\(kit)"
+        compress.destination = downloads
+        compress.format = .zip
+        compress.usesPassword = true
+        compress.password = "sample"
+        waitUntil { compress.scanState == .ready }
+
+        for isDark in [false, true] {
+            let suffix = "\(language.rawValue)-\(isDark ? "dark" : "light")"
+            renderWindow(ArchiveView(session: archive, appState: state), size: NSSize(width: 640, height: 470),
+                         isDark: isDark, to: directory.appendingPathComponent("archive-\(suffix).png"))
+            renderWindow(CompressView(session: compress, appState: state), size: NSSize(width: 580, height: 500),
+                         isDark: isDark, to: directory.appendingPathComponent("compress-\(suffix).png"))
+        }
+        archive.close()
+        compress.close()
+    }
+
+    private static func waitUntil(_ condition: () -> Bool) {
+        let deadline = Date().addingTimeInterval(20)
+        while !condition() && Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        }
+    }
+
+    /// Windows with text fields go through a real (never shown) window: ImageRenderer can't draw AppKit
+    /// controls. Drawn at 2× with the same chrome as the main window's snapshot.
+    private static func renderWindow<V: View>(_ view: V, size: NSSize, isDark: Bool, to url: URL) {
+        let theme = MmTheme(isDark: isDark)
+        let framed = view
+            .frame(width: size.width, height: size.height)
+            .modifier(WindowChrome(theme: theme))
+            .environment(\.colorScheme, isDark ? .dark : .light)
+        let outer = NSSize(width: size.width + 16, height: size.height + 16)
+        let hosting = NSHostingView(rootView: framed)
+        hosting.frame = NSRect(origin: .zero, size: outer)
+        let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(outer.width * 2),
+                                            pixelsHigh: Int(outer.height * 2), bitsPerSample: 8, samplesPerPixel: 4,
+                                            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                            bytesPerRow: 0, bitsPerPixel: 0) else { return }
+        bitmap.size = outer
+        hosting.cacheDisplay(in: hosting.bounds, to: bitmap)
+        window.close()
+        guard let png = bitmap.representation(using: .png, properties: [:]) else {
             print("Couldn't render \(url.lastPathComponent)")
             return
         }
@@ -165,8 +287,18 @@ private struct WindowSnapshot: View {
     let isDark: Bool
 
     var body: some View {
-        let theme = MmTheme(isDark: isDark)
         MainWindowView(appState: appState)
+            .modifier(WindowChrome(theme: MmTheme(isDark: isDark)))
+            .environment(\.colorScheme, isDark ? .dark : .light)
+    }
+}
+
+/// Traffic lights, rounded corners and a hairline border, as a window has on screen.
+private struct WindowChrome: ViewModifier {
+    let theme: MmTheme
+
+    func body(content: Content) -> some View {
+        content
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 8) {
                     Circle().fill(Color(red: 1.00, green: 0.37, blue: 0.34))
@@ -180,6 +312,5 @@ private struct WindowSnapshot: View {
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.border, lineWidth: 1))
             .padding(8)
-            .environment(\.colorScheme, isDark ? .dark : .light)
     }
 }

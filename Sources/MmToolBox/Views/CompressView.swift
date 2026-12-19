@@ -104,7 +104,7 @@ struct CompressView: View {
                 .foregroundStyle(theme.ink)
                 .lineLimit(1)
                 .truncationMode(.middle)
-            Text((url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
+            Text(session.folderLabelOverride ?? (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
                 .font(MmFont.mono(10))
                 .foregroundStyle(theme.soft)
                 .lineLimit(1)

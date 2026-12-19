@@ -40,6 +40,9 @@ final class CompressSession: ObservableObject {
     }
     @Published private(set) var state: State = .idle
 
+    /// README screenshots only: the folder shown beside every item, in place of the real (temporary) one.
+    var folderLabelOverride: String?
+
     private var scanToken: CancelToken?
     private var jobToken: CancelToken?
     /// Whether the user typed a name; until then it follows the chosen items.
