@@ -64,7 +64,7 @@ xcode-select --install
 **3. Download, build and install MmToolBox.** This puts the source in a `MmToolBox` folder in your home folder, builds the app and copies it to Applications:
 
 ```bash
-git clone https://github.com/MmABC123/Fanline.git ~/MmToolBox && zsh ~/MmToolBox/scripts/install.sh
+git clone https://github.com/MmABC123/MmToolBox.git ~/MmToolBox && zsh ~/MmToolBox/scripts/install.sh
 ```
 
 **4. Turn on fan control.** MmToolBox opens in the menu bar at the top right of the screen. Click its icon, click **Unlock fan control** and enter your Mac login password once (that installs the small helper allowed to change fan speed), then pick a fan mode.
@@ -82,7 +82,7 @@ git -C ~/MmToolBox pull && zsh ~/MmToolBox/scripts/install.sh
 
 If you use Claude Code or a similar AI coding assistant, paste this to it:
 
-> Install MmToolBox from https://github.com/MmABC123/Fanline on my Mac: make sure Apple's Command Line Tools are installed, clone the repo to ~/MmToolBox, read scripts/install.sh, then run it. Tell me what each step does before you run it.
+> Install MmToolBox from https://github.com/MmABC123/MmToolBox on my Mac: make sure Apple's Command Line Tools are installed, clone the repo to ~/MmToolBox, read scripts/install.sh, then run it. Tell me what each step does before you run it.
 
 </details>
 

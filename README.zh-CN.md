@@ -64,7 +64,7 @@ xcode-select --install
 **3. 下载、编译并安装 MmToolBox。** 这条命令会把源码放到个人文件夹下的 `MmToolBox` 文件夹，编译 App 并复制到「应用程序」：
 
 ```bash
-git clone https://github.com/MmABC123/Fanline.git ~/MmToolBox && zsh ~/MmToolBox/scripts/install.sh
+git clone https://github.com/MmABC123/MmToolBox.git ~/MmToolBox && zsh ~/MmToolBox/scripts/install.sh
 ```
 
 **4. 开启风扇控制。** MmToolBox 会出现在屏幕右上角的菜单栏里。点开它，点「解锁风扇控制」并输入一次 Mac 开机密码（这一步会安装一个有权限修改风扇转速的小辅助程序），然后选一个风扇模式。
@@ -82,7 +82,7 @@ git -C ~/MmToolBox pull && zsh ~/MmToolBox/scripts/install.sh
 
 如果你在用 Claude Code 等 AI 编程助手，把这段话发给它：
 
-> 帮我在这台 Mac 上安装 https://github.com/MmABC123/Fanline ：先确认已安装 Apple 命令行工具，把仓库克隆到 ~/MmToolBox，读一遍 scripts/install.sh 再运行它。每一步运行前先告诉我它要做什么。
+> 帮我在这台 Mac 上安装 https://github.com/MmABC123/MmToolBox ：先确认已安装 Apple 命令行工具，把仓库克隆到 ~/MmToolBox，读一遍 scripts/install.sh 再运行它。每一步运行前先告诉我它要做什么。
 
 </details>
 
