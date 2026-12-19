@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Design A: readouts, a 5-minute temperature + fan history, and the fan slider in one fixed-size window.
+/// Design A: readouts, a 5-minute temperature + fan history, the fan slider and the toolbox in one fixed-size window.
 public struct MainWindowView: View {
     @ObservedObject var appState: AppState
     @Environment(\.colorScheme) private var colorScheme
@@ -34,6 +34,10 @@ public struct MainWindowView: View {
             MenuBarSettingsSection(appState: appState, theme: theme)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
+            divider("toolbox")
+            ToolboxSection(appState: appState, theme: theme)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
             divider("footer")
             HStack(alignment: .bottom, spacing: 12) {
                 FooterBar(appState: appState, theme: theme)
@@ -255,7 +259,7 @@ struct TitleBlock: View {
         case .manual: mode = t.manual
         }
         return VStack(spacing: 0) {
-            cell("FANLINE · " + t.fan.uppercased(), bold: true)
+            cell("MMTOOLBOX · " + t.fan.uppercased(), bold: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             rule
             HStack(spacing: 0) {

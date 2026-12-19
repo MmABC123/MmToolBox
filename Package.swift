@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "Fanline",
+    name: "MmToolBox",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .library(name: "SMCKit", targets: ["SMCKit"]),
         .executable(name: "mm-smc-helper", targets: ["mm-smc-helper"]),
-        .executable(name: "Fanline", targets: ["Fanline"])
+        .executable(name: "MmToolBox", targets: ["MmToolBox"])
     ],
     targets: [
         .target(
@@ -19,6 +19,10 @@ let package = Package(
                 .linkedFramework("IOKit"),
                 .linkedFramework("CoreFoundation")
             ]
+        ),
+        .systemLibrary(
+            name: "CArchive",
+            path: "Sources/CArchive"
         ),
         .target(
             name: "SMCKit",
@@ -33,12 +37,13 @@ let package = Package(
             dependencies: ["SMCKit"]
         ),
         .executableTarget(
-            name: "Fanline",
-            dependencies: ["SMCKit", "CSMCKit"],
+            name: "MmToolBox",
+            dependencies: ["SMCKit", "CSMCKit", "CArchive"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),
-                .linkedFramework("IOKit")
+                .linkedFramework("IOKit"),
+                .linkedFramework("Quartz")
             ]
         )
     ]

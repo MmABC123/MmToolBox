@@ -1,16 +1,17 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Resources/AppIcon-Dark.svg">
-    <img src="Resources/AppIcon.svg" width="96" alt="Fanline icon">
+    <img src="Resources/AppIcon.svg" width="96" alt="MmToolBox icon">
   </picture>
 </p>
 
-<h1 align="center">Fanline</h1>
+<h1 align="center">MmToolBox</h1>
 
 <p align="center">
   <b>该安静时安静，该凉快时凉快。</b><br>
   开源的 Mac 风扇控制与温度监控工具，适用于 MacBook Pro 等 Apple Silicon Mac：<br>
-  静音和散热两种风扇曲线，菜单栏实时显示 CPU/GPU 温度和风扇转速。
+  静音和散热两种风扇曲线，菜单栏实时显示 CPU/GPU 温度和风扇转速；<br>
+  另带一个解压工具：打开 zip、7z、rar、tar 先看里面有什么，只解压勾选的部分。
 </p>
 
 <p align="center">
@@ -24,7 +25,7 @@
 <p align="center"><sub>♥ 觉得好用？可以在<a href="https://afdian.com/a/mmstudio">爱发电</a>或 <a href="https://buymeacoffee.com/maxmininal">Buy Me a Coffee</a> 赞助</sub></p>
 
 <p align="center">
-  <img src="docs/images/social-preview-zh.png" width="880" alt="Fanline：浅色模式的菜单栏弹窗与深色模式的主窗口">
+  <img src="docs/images/social-preview-zh.png" width="880" alt="MmToolBox：浅色模式的菜单栏弹窗与深色模式的主窗口">
 </p>
 
 | <img src="docs/images/mode-auto.svg" width="150" alt="原厂"> | <img src="docs/images/mode-cool.svg" width="150" alt="冷静"> | <img src="docs/images/mode-chill.svg" width="150" alt="清凉"> | <img src="docs/images/mode-manual.svg" width="150" alt="手动"> |
@@ -34,9 +35,9 @@
 <p align="center"><sub>每个模式都是一条从 CPU 温度（40–105°C）到风扇转速的曲线。橙色部分是这个模式逐步加速到全速的一段；虚线是在 M3 MacBook Pro 上实测的 macOS 原厂温控。</sub></p>
 
 > [!TIP]
-> **这四个模式只是起点，不是答案。** Fanline 生来就是让你改的：和 AI 编程助手（Claude Code 等）一起，告诉它你想要 Mac 什么样（安静、掌托凉、永不降频），设计一个属于你自己的风扇模式。不会写 Swift 也没关系。[怎么做 ↓](#和-ai-一起设计你自己的风扇模式)
+> **这四个模式只是起点，不是答案。** MmToolBox 生来就是让你改的：和 AI 编程助手（Claude Code 等）一起，告诉它你想要 Mac 什么样（安静、掌托凉、永不降频），设计一个属于你自己的风扇模式。不会写 Swift 也没关系。[怎么做 ↓](#和-ai-一起设计你自己的风扇模式)
 
-一个极简的原生 macOS 菜单栏工具，只做两件事：**看清 Mac 在干什么**（温度、功耗、内存压力、网速、谁在发热），以及**决定风扇怎么转**。零第三方依赖，要求 macOS 14+、Apple Silicon。
+一个极简的原生 macOS 菜单栏工具（2026 年 12 月前叫 Fanline）：**看清 Mac 在干什么**（温度、功耗、内存压力、网速、谁在发热），**决定风扇怎么转**，外加一个小工具箱，目前有**解压缩**：打开压缩包先预览里面的内容，再只解压你要的部分。零第三方依赖，要求 macOS 14+、Apple Silicon。
 
 > [!WARNING]
 > **个人项目，风险自负。**
@@ -44,7 +45,7 @@
 > - 首次开启风扇控制时会以管理员权限安装一个 **setuid root 的辅助程序**（`mm-smc-helper`），之后它可以直接写 SMC 改风扇转速。使用前请先阅读源码。
 > - 需要自行从源码编译（[步骤见下方](#安装)，不需要会写代码）；不提供签名或公证过的安装包，不保证维护，也不提供支持。
 >
-> **遇到问题，或者你的 Mac 不是同一款？** 与其等别人修，不如直接让你的 AI 编程助手（Claude Code 等）接入这个仓库帮你改。项目很小（约 3 千行）、零依赖，读取本机传感器的工具也都在仓库里。
+> **遇到问题，或者你的 Mac 不是同一款？** 与其等别人修，不如直接让你的 AI 编程助手（Claude Code 等）接入这个仓库帮你改。项目很小（约 7 千行）、零依赖，读取本机传感器的工具也都在仓库里。
 
 ---
 
@@ -60,36 +61,38 @@
 xcode-select --install
 ```
 
-**3. 下载、编译并安装 Fanline。** 这条命令会把源码放到个人文件夹下的 `Fanline` 文件夹，编译 App 并复制到「应用程序」：
+**3. 下载、编译并安装 MmToolBox。** 这条命令会把源码放到个人文件夹下的 `MmToolBox` 文件夹，编译 App 并复制到「应用程序」：
 
 ```bash
-git clone https://github.com/MmABC123/Fanline.git ~/Fanline && zsh ~/Fanline/scripts/install.sh
+git clone https://github.com/MmABC123/Fanline.git ~/MmToolBox && zsh ~/MmToolBox/scripts/install.sh
 ```
 
-**4. 开启风扇控制。** Fanline 会出现在屏幕右上角的菜单栏里。点开它，点「解锁风扇控制」并输入一次 Mac 开机密码（这一步会安装一个有权限修改风扇转速的小辅助程序），然后选一个风扇模式。
+**4. 开启风扇控制。** MmToolBox 会出现在屏幕右上角的菜单栏里。点开它，点「解锁风扇控制」并输入一次 Mac 开机密码（这一步会安装一个有权限修改风扇转速的小辅助程序），然后选一个风扇模式。
 
 以后想**更新**到最新版：
 
 ```bash
-git -C ~/Fanline pull && zsh ~/Fanline/scripts/install.sh
+git -C ~/MmToolBox pull && zsh ~/MmToolBox/scripts/install.sh
 ```
+
+**以前装的是 Fanline？** 在原来的文件夹里照样更新：`git -C ~/Fanline pull && zsh ~/Fanline/scripts/install.sh`。安装脚本会退出并删除 `Fanline.app`，装上 `MmToolBox.app`，原来的设置会自动沿用。「开机启动」需要重新勾选一次，因为 macOS 是按 App 名字记的。
 
 <details>
 <summary><b>或者，让 AI 助手帮你装</b></summary>
 
 如果你在用 Claude Code 等 AI 编程助手，把这段话发给它：
 
-> 帮我在这台 Mac 上安装 https://github.com/MmABC123/Fanline ：先确认已安装 Apple 命令行工具，把仓库克隆到 ~/Fanline，读一遍 scripts/install.sh 再运行它。每一步运行前先告诉我它要做什么。
+> 帮我在这台 Mac 上安装 https://github.com/MmABC123/Fanline ：先确认已安装 Apple 命令行工具，把仓库克隆到 ~/MmToolBox，读一遍 scripts/install.sh 再运行它。每一步运行前先告诉我它要做什么。
 
 </details>
 
 ### 卸载
 
 ```bash
-zsh ~/Fanline/scripts/uninstall.sh
+zsh ~/MmToolBox/scripts/uninstall.sh
 ```
 
-它会先把风扇交还 macOS，然后删除 App、风扇辅助程序（需要输入密码）和 Fanline 的设置。之后可以把 `~/Fanline` 文件夹也删掉。
+它会先把风扇交还 macOS，然后删除 App（连同旧的 `Fanline.app`）、风扇辅助程序（需要输入密码）和 App 的设置。之后可以把 `~/MmToolBox` 文件夹也删掉。
 
 ---
 
@@ -97,19 +100,19 @@ zsh ~/Fanline/scripts/uninstall.sh
 
 风扇该怎么转，是很个人的事。有人只要安静，不在乎掌托温热；有人把电脑放在腿上，想要机身凉；有人只在乎芯片别降频。它还取决于你的机型、桌面、房间和耳朵。没有哪组预设适合所有人，包括这个仓库里的。
 
-Fanline 生来就是让你改的，而且你不需要会写 Swift。AI 编程助手能替你读代码、测你的 Mac、把模式写出来；你只要用耳朵和手去判断好不好。**这个项目想发出一个倡议：和 AI 一起，设计你自己真正想要的风扇模式。**
+MmToolBox 生来就是让你改的，而且你不需要会写 Swift。AI 编程助手能替你读代码、测你的 Mac、把模式写出来；你只要用耳朵和手去判断好不好。**这个项目想发出一个倡议：和 AI 一起，设计你自己真正想要的风扇模式。**
 
-Fanline 自己的模式就是这么来的：我们读出测试机上全部的温度传感器，一边满载一边记录，找出哪些传感器代表芯片、哪些代表机内、哪些代表机身，再根据这些数据定出冷静和清凉两条曲线。你也可以这样做：
+MmToolBox 自己的模式就是这么来的：我们读出测试机上全部的温度传感器，一边满载一边记录，找出哪些传感器代表芯片、哪些代表机内、哪些代表机身，再根据这些数据定出冷静和清凉两条曲线。你也可以这样做：
 
 1. **说清你想要什么**：安静、掌托凉、放腿上不烫、不降频、续航……用大白话说就行。
-2. **让它读你的传感器**：编译后运行 `./Fanline.app/Contents/MacOS/mm-smc-helper status`，再让 AI 把你这台 Mac 上所有温度传感器都读出来，判断哪些有用。
+2. **让它读你的传感器**：编译后运行 `./MmToolBox.app/Contents/MacOS/mm-smc-helper status`，再让 AI 把你这台 Mac 上所有温度传感器都读出来，判断哪些有用。
 3. **实测**：让 AI 跑一段负载测试（比如满载 10 分钟），同时记录风扇转速和各处温度，然后对比。
-4. **调曲线**：每个模式都是 [`FanCurveControllers.swift`](Sources/Fanline/Services/FanCurveControllers.swift) 里的一个 `FanModeProfile`：曲线上的点（斜坡和加速段）、起始温度、机身和机内追加、升降速快慢。改一个现有模式、在四个旁边加第五个，或者干脆写一个新的控制器。
+4. **调曲线**：每个模式都是 [`FanCurveControllers.swift`](Sources/MmToolBox/Services/FanCurveControllers.swift) 里的一个 `FanModeProfile`：曲线上的点（斜坡和加速段）、起始温度、机身和机内追加、升降速快慢。改一个现有模式、在四个旁边加第五个，或者干脆写一个新的控制器。
 5. **用起来**：`zsh scripts/install.sh` 会装上你改过的版本。App 里的曲线图就是用你的参数画的，实时圆点会告诉你风扇有没有照着走。用上一天，把哪里不舒服告诉 AI，再调一轮。
 
 可以从这样一段话开始：
 
-> 这是 Fanline，一个 Apple Silicon Mac 的风扇控制 App。我的电脑是 *[机型]*，我想要 *[你在乎的事]*。请先读代码，列出我这台 Mac 上的温度传感器，跑一个 10 分钟的负载测试并记录风扇转速和温度，然后为我设计一个新的风扇模式。保留 105°C 安全兜底。安装前先告诉我你改了什么。
+> 这是 MmToolBox，一个 Apple Silicon Mac 的风扇控制 App。我的电脑是 *[机型]*，我想要 *[你在乎的事]*。请先读代码，列出我这台 Mac 上的温度传感器，跑一个 10 分钟的负载测试并记录风扇转速和温度，然后为我设计一个新的风扇模式。保留 105°C 安全兜底。安装前先告诉我你改了什么。
 
 或者从小处改起：
 
@@ -143,8 +146,13 @@ Fanline 自己的模式就是这么来的：我们读出测试机上全部的温
   - **网速**：弹窗和主窗口的读数下方显示当前下载 / 上传速度，统计 Wi-Fi、以太网等物理网卡（不计 VPN 隧道和本机回环，避免重复计算），单位与「活动监视器」一致（十进制）。
   - 左键弹窗快速查看与调节；右键或点 `↗` 打开可置顶主窗口，含 **近 5 分钟温度/风扇/降频曲线**、**GPU 使用率**与 **整机实时功耗（W）**。
   - **可交互发热源**：机器空闲时自动隐藏，发热时显示头号高耗进程，点击展开 Top 3，支持一键切换、退出或强退。
+- **解压缩**（工具箱）：zip、7z、rar、tar / tar.gz / tar.bz2 / tar.xz、gz、iso、cpio、xar、cab 都能打开。可以在访达里右键「打开方式 › MmToolBox」、拖到程序坞图标上、从菜单栏弹窗打开，或拖进主窗口的虚线框。
+  - 压缩包以目录树展开：大小、日期，加密的文件带小锁。文件和文件夹都能单独勾选或取消；按空格或双击用**快速查看**预览，先看再决定解不解。
+  - **解压**时把勾选的内容放到压缩包旁边（也可以另选位置）。路径从勾选项共同所在的最深文件夹算起；只有一项就直接放出来，多项就放进以压缩包命名的文件夹；从不覆盖已有文件（重名会变成「名字 2」）。
+  - Windows 上打的、用 GBK 等旧编码存中文文件名的 zip 也能正常显示；带密码的 zip 会提示输入密码。`__MACOSX` 杂项自动隐藏，`../` 之类的路径跑不出目标文件夹；从网上下载的压缩包，解出来的文件仍带「来自互联网」标记，Gatekeeper 照常检查。
+  - 用的是 macOS 自带的 libarchive，不用另装任何东西。MmToolBox 不会把自己设成压缩包的默认打开方式，双击压缩包仍然交给「归档实用工具」，除非你自己在访达里改。
 - **轻量**：每 2 秒采样一次，只在需要时做耗时的事（闲置时不扫描进程、缓存 SMC 传感器信息、HID 传感器只作后备）。主窗口开着时约占单核 1–2%。
-- **原生与双语**：Swift + SwiftUI + AppKit + IOKit（AppleSMC）+ Mach/libproc，内置中/英切换；界面像一张手绘工程图：浅色是绘图纸上的铅笔线，深色是蓝图。
+- **原生与双语**：Swift + SwiftUI + AppKit + IOKit（AppleSMC）+ Mach/libproc + libarchive，内置中/英切换；界面像一张手绘工程图：浅色是绘图纸上的铅笔线，深色是蓝图。
 
 ---
 
@@ -154,7 +162,7 @@ Fanline 自己的模式就是这么来的：我们读出测试机上全部的温
 
 ```bash
 zsh scripts/build_app.sh
-open Fanline.app
+open MmToolBox.app
 ```
 
 首次开启风扇控制时，点击「解锁风扇控制」输入一次管理员密码。App 会将 `mm-smc-helper` 安装为 `/Library/PrivilegedHelperTools/com.fiveamai.mm-smc-helper`（setuid root），之后所有 SMC 写入均通过该辅助工具完成。App 不会替换已安装的辅助程序；新编译的版本有变化时，由 `scripts/install.sh` 负责更新。
@@ -162,13 +170,13 @@ open Fanline.app
 命令行查看传感器与风扇状态：
 
 ```bash
-./Fanline.app/Contents/MacOS/mm-smc-helper status
+./MmToolBox.app/Contents/MacOS/mm-smc-helper status
 ```
 
 用实时读数重新生成 README 里的图片（中/英、深/浅色的弹窗和主窗口，以及模式曲线）。不会碰风扇，也不会改你的设置；最后的数字是先收集多少秒的历史数据：
 
 ```bash
-./Fanline.app/Contents/MacOS/Fanline --snapshot docs/images 300
+./MmToolBox.app/Contents/MacOS/MmToolBox --snapshot docs/images 300
 ```
 
 ### 打包 DMG（给自己的电脑用）
@@ -177,10 +185,10 @@ open Fanline.app
 zsh scripts/package_dmg.sh 1.0.0
 ```
 
-产物会输出到 `dist/Fanline-1.0.0-arm64.dmg`，并打印 SHA-256 校验值。没有 Apple 开发者签名和公证时，在另一台 Mac 上首次打开会被系统拦下，需要先执行：
+产物会输出到 `dist/MmToolBox-1.0.0-arm64.dmg`，并打印 SHA-256 校验值。没有 Apple 开发者签名和公证时，在另一台 Mac 上首次打开会被系统拦下，需要先执行：
 
 ```bash
-xattr -cr /Applications/Fanline.app
+xattr -cr /Applications/MmToolBox.app
 ```
 
 ---
@@ -194,34 +202,37 @@ Resources/
 ├── AppIcon-Dark.icns / .svg 蓝图版本，深色模式下用于程序坞
 └── MenuBarIcon.svg          菜单栏图标矢量源文件
 Sources/
+├── CArchive/                系统自带 libarchive 的 C 声明（macOS 不附带头文件）
 ├── CSMCKit/                 C：AppleSMC 读写 + IOHID 温度传感器
 ├── SMCKit/                  Swift：SMCClient，温度快照、功耗与风扇控制
 ├── mm-smc-helper/           root 辅助命令行：status / auto / set / ratio
-└── Fanline/                 菜单栏与主窗口 App
-    ├── main.swift           状态栏图标、弹窗与主窗口生命周期
+└── MmToolBox/               菜单栏、主窗口与压缩包窗口
+    ├── main.swift           状态栏图标、弹窗、窗口生命周期、「打开方式」
     ├── MenuBarReadout.swift 菜单栏显示项、文字格式与固定宽度
     ├── AppState.swift       采样循环、风扇策略、安全兜底、偏好持久化
     ├── L10n.swift           中/英文案表
     ├── Snapshot.swift       `--snapshot`：生成 README 图片
+    ├── Archive/             ArchiveEngine（经 libarchive 列目录/解压）、ArchiveSession
+    │                        （目录树、勾选、解压规划）、ArchiveWindows（快速查看、按键）
     ├── Services/            FanCurveControllers（冷静/清凉参数）、FanControlService、
     │                        SystemMonitorService、NetworkMonitorService、ProcessSampler
-    └── Views/               MenuBarPopoverView、MainWindowView、Components、
-                             FanCurveChart、MenuBarSettingsSection、MmDesignSystem
+    └── Views/               MenuBarPopoverView、MainWindowView、Components、FanCurveChart、
+                             MenuBarSettingsSection、ToolboxSection、ArchiveView、MmDesignSystem
 scripts/
-├── build_app.sh             原生编译并生成 Fanline.app
+├── build_app.sh             原生编译并生成 MmToolBox.app
 ├── generate_icon.swift      绘制两款应用图标（.icns 与 .svg）
 ├── install.sh               编译、安装到「应用程序」、更新辅助程序
 ├── package_dmg.sh           一键打包 DMG
 └── uninstall.sh             删除 App、辅助程序和设置
 ```
 
-> 构建脚本直接调用 Command Line Tools 的 `swiftc`，无 SwiftUI 宏插件依赖，因此视图内不使用 `@State`，界面状态统一由 `AppState` 管理。
+> 构建脚本直接调用 Command Line Tools 的 `swiftc`，无 SwiftUI 宏插件依赖，因此视图内不使用 `@State`，界面状态统一由 `AppState`（压缩包窗口则是 `ArchiveSession`）管理。
 
 ---
 
 ## 赞助
 
-Fanline 免费，以后也免费。如果它让你的 Mac 更安静或更凉快，想表示感谢，可以在[爱发电](https://afdian.com/a/mmstudio)或 [Buy Me a Coffee](https://buymeacoffee.com/maxmininal) 赞助。
+MmToolBox 免费，以后也免费。如果它让你的 Mac 更安静或更凉快，想表示感谢，可以在[爱发电](https://afdian.com/a/mmstudio)或 [Buy Me a Coffee](https://buymeacoffee.com/maxmininal) 赞助。
 
 ---
 

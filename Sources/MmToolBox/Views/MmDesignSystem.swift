@@ -324,11 +324,14 @@ struct GridPaper: View {
 public struct MmCheckbox: View {
     public let theme: MmTheme
     public let isChecked: Bool
+    /// Some, not all, of what the box stands for is ticked: drawn as a short pencil dash.
+    public let isMixed: Bool
     public let action: () -> Void
 
-    public init(theme: MmTheme, isChecked: Bool, action: @escaping () -> Void) {
+    public init(theme: MmTheme, isChecked: Bool, isMixed: Bool = false, action: @escaping () -> Void) {
         self.theme = theme
         self.isChecked = isChecked
+        self.isMixed = isMixed
         self.action = action
     }
 
@@ -348,6 +351,10 @@ public struct MmCheckbox: View {
                     }
                     .frame(width: 18, height: 16)
                     .offset(x: 2, y: -2)
+                } else if isMixed {
+                    SketchLineShape(seed: Sketch.seed("checkbox.mixed"))
+                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                        .frame(width: 8, height: 2)
                 }
             }
             .frame(width: 16, height: 16)

@@ -3,11 +3,13 @@ import SwiftUI
 public struct MenuBarPopoverView: View {
     @ObservedObject var appState: AppState
     let onOpenWindow: () -> Void
+    let onOpenArchive: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
-    public init(appState: AppState, onOpenWindow: @escaping () -> Void) {
+    public init(appState: AppState, onOpenWindow: @escaping () -> Void, onOpenArchive: @escaping () -> Void = {}) {
         self.appState = appState
         self.onOpenWindow = onOpenWindow
+        self.onOpenArchive = onOpenArchive
     }
 
     private var theme: MmTheme { MmTheme(isDark: colorScheme == .dark) }
@@ -24,6 +26,12 @@ public struct MenuBarPopoverView: View {
             HStack(spacing: 8) {
                 LanguageToggle(appState: appState, theme: theme)
                 Spacer()
+                Button(action: onOpenArchive) {
+                    Text(appState.t.openArchive)
+                        .font(MmFont.hand(13, bold: true))
+                        .foregroundStyle(theme.soft)
+                }
+                .buttonStyle(.plain)
                 Button(action: onOpenWindow) {
                     Text("↗ " + appState.t.openWindow)
                         .font(MmFont.hand(13, bold: true))

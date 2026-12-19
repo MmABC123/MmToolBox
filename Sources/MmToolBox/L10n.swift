@@ -104,6 +104,46 @@ public struct Strings: Sendable {
     public let batteryPaused: String
     public let launchAtLoginFailed: @Sendable (String) -> String
 
+    // Toolbox: archives
+    public let toolbox: String
+    public let archiveTool: String
+    public let archiveDropHint: String
+    public let openArchive: String
+    public let openArchiveMessage: String
+    public let archiveLoading: String
+    /// (format, file count, unpacked size)
+    public let archiveSummary: @Sendable (String, Int, String) -> String
+    public let archiveEmpty: String
+    public let columnName: String
+    public let columnSize: String
+    public let columnModified: String
+    public let selectAll: String
+    public let selectNone: String
+    public let quickLook: String
+    public let listHint: String
+    public let preparingPreview: String
+    public let previewFailed: @Sendable (String) -> String
+    /// (ticked file count, their size)
+    public let selectionSummary: @Sendable (Int, String) -> String
+    public let nothingSelected: String
+    public let extractTo: String
+    public let changeDestination: String
+    public let chooseDestinationPrompt: String
+    public let extractAll: String
+    public let extractSelected: String
+    public let cancel: String
+    public let extracting: @Sendable (Int) -> String
+    public let extractedTo: @Sendable (String) -> String
+    public let extractFailures: @Sendable (Int) -> String
+    public let showInFinder: String
+    public let passwordRequired: String
+    public let passwordWrong: String
+    public let password: String
+    public let ok: String
+    public let archiveUnreadable: @Sendable (String) -> String
+    public let archiveWriteFailed: @Sendable (String) -> String
+    public let archiveHeaderPassword: String
+
     public static let en = Strings(
         cpu: "CPU",
         pressure: "PRESSURE",
@@ -171,7 +211,43 @@ public struct Strings: Sendable {
         emergencyFullSpeed: { "Reached \($0)°C — fans at full speed until it's below \($1)°C" },
         batteryAutoFan: "Switched to battery — handed fans back to macOS",
         batteryPaused: "On battery — macOS has the fans until you plug in",
-        launchAtLoginFailed: { "Couldn't change launch at login: \($0)" }
+        launchAtLoginFailed: { "Couldn't change launch at login: \($0)" },
+        toolbox: "Toolbox",
+        archiveTool: "Unarchive",
+        archiveDropHint: "drop an archive here or click to choose",
+        openArchive: "Unarchive…",
+        openArchiveMessage: "Choose an archive to look inside",
+        archiveLoading: "Reading the archive…",
+        archiveSummary: { "\($0) · \($1) files · \($2) unpacked" },
+        archiveEmpty: "This archive is empty",
+        columnName: "NAME",
+        columnSize: "SIZE",
+        columnModified: "MODIFIED",
+        selectAll: "All",
+        selectNone: "None",
+        quickLook: "Quick Look",
+        listHint: "Space or double-click to preview · ↩ ticks",
+        preparingPreview: "Opening preview…",
+        previewFailed: { "Couldn't preview: \($0)" },
+        selectionSummary: { "\($0) ticked · \($1)" },
+        nothingSelected: "Tick what you want to extract",
+        extractTo: "Extract to",
+        changeDestination: "Change…",
+        chooseDestinationPrompt: "Extract Here",
+        extractAll: "Extract all",
+        extractSelected: "Extract ticked",
+        cancel: "Cancel",
+        extracting: { "Extracting… \($0)%" },
+        extractedTo: { "Extracted to “\($0)”" },
+        extractFailures: { "\($0) couldn't be extracted" },
+        showInFinder: "Show in Finder",
+        passwordRequired: "This archive has a password",
+        passwordWrong: "Wrong password — try again",
+        password: "Password",
+        ok: "OK",
+        archiveUnreadable: { "Couldn't read this archive: \($0)" },
+        archiveWriteFailed: { "Couldn't write the files: \($0)" },
+        archiveHeaderPassword: "Even the file list of this archive is password-protected, which isn't supported yet"
     )
 
     public static let zh = Strings(
@@ -241,6 +317,42 @@ public struct Strings: Sendable {
         emergencyFullSpeed: { "温度达到 \($0)°C，风扇全速，降到 \($1)°C 以下后恢复曲线" },
         batteryAutoFan: "已切换电池供电，风扇交还系统自动温控",
         batteryPaused: "电池供电中，暂由系统温控，接上电源后恢复",
-        launchAtLoginFailed: { "开机启动设置失败：\($0)" }
+        launchAtLoginFailed: { "开机启动设置失败：\($0)" },
+        toolbox: "工具箱",
+        archiveTool: "解压缩",
+        archiveDropHint: "把压缩包拖到这里，或点击选择",
+        openArchive: "解压缩…",
+        openArchiveMessage: "选择要查看的压缩包",
+        archiveLoading: "正在读取压缩包…",
+        archiveSummary: { "\($0) · \($1) 个文件 · 解压后 \($2)" },
+        archiveEmpty: "压缩包是空的",
+        columnName: "名称",
+        columnSize: "大小",
+        columnModified: "修改时间",
+        selectAll: "全选",
+        selectNone: "全不选",
+        quickLook: "预览",
+        listHint: "空格或双击预览 · 回车勾选",
+        preparingPreview: "正在打开预览…",
+        previewFailed: { "无法预览：\($0)" },
+        selectionSummary: { "已勾选 \($0) 个 · \($1)" },
+        nothingSelected: "勾选要解压的内容",
+        extractTo: "解压到",
+        changeDestination: "更改…",
+        chooseDestinationPrompt: "解压到这里",
+        extractAll: "全部解压",
+        extractSelected: "解压所选",
+        cancel: "取消",
+        extracting: { "正在解压… \($0)%" },
+        extractedTo: { "已解压到「\($0)」" },
+        extractFailures: { "有 \($0) 项没能解压" },
+        showInFinder: "在访达中显示",
+        passwordRequired: "这个压缩包设有密码",
+        passwordWrong: "密码不对，再试一次",
+        password: "密码",
+        ok: "确定",
+        archiveUnreadable: { "读不了这个压缩包：\($0)" },
+        archiveWriteFailed: { "写入文件失败：\($0)" },
+        archiveHeaderPassword: "这个压缩包连文件列表都加了密码，暂不支持"
     )
 }

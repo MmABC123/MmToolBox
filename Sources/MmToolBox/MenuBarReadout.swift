@@ -168,7 +168,7 @@ enum MenuBarFormat {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Fanline"
+        image.accessibilityDescription = "MmToolBox"
         return image
     }()
 }

@@ -3,8 +3,8 @@ set -euo pipefail
 
 ROOT_DIR="${0:A:h:h}"
 BUILD_DIR="$ROOT_DIR/.build/app-build"
-MODULE_CACHE="/tmp/fanline-module-cache"
-APP_BUNDLE="$ROOT_DIR/Fanline.app"
+MODULE_CACHE="/tmp/mmtoolbox-module-cache"
+APP_BUNDLE="$ROOT_DIR/MmToolBox.app"
 
 mkdir -p "$BUILD_DIR" "$MODULE_CACHE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS"
@@ -43,19 +43,21 @@ echo "[2/4] Compiling privileged helper (mm-smc-helper)..."
   "$ROOT_DIR/Sources/mm-smc-helper/main.swift" \
   -o "$APP_BUNDLE/Contents/MacOS/mm-smc-helper"
 
-echo "[3/4] Compiling native macOS app (Fanline)..."
+echo "[3/4] Compiling native macOS app (MmToolBox)..."
 "$SWIFTC" -O \
   -target arm64-apple-macosx14.0 \
   -sdk "$SDK_PATH" \
   -module-cache-path "$MODULE_CACHE" \
   -I "$ROOT_DIR/Sources/CSMCKit/include" \
-  -L "$BUILD_DIR" -lCSMCKit \
+  -I "$ROOT_DIR/Sources/CArchive" \
+  -L "$BUILD_DIR" -lCSMCKit -larchive \
   -framework AppKit -framework SwiftUI -framework IOKit -framework CoreFoundation -framework ServiceManagement \
+  -framework Quartz -framework UniformTypeIdentifiers \
   "$ROOT_DIR/Sources/SMCKit/SMCClient.swift" \
-  "$ROOT_DIR"/Sources/Fanline/**/*.swift(.N) \
-  -o "$APP_BUNDLE/Contents/MacOS/Fanline"
+  "$ROOT_DIR"/Sources/MmToolBox/**/*.swift(.N) \
+  -o "$APP_BUNDLE/Contents/MacOS/MmToolBox"
 
-echo "[4/4] Writing Info.plist & resources for Fanline.app..."
+echo "[4/4] Writing Info.plist & resources for MmToolBox.app..."
 # AppIcon is the paper icon Finder shows; AppIcon-Dark is the blueprint one the app puts in the Dock in dark mode.
 for VARIANT in light dark; do
   ICON_NAME="AppIcon"; [[ "$VARIANT" == dark ]] && ICON_NAME="AppIcon-Dark"
@@ -74,17 +76,17 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
     <key>CFBundleDevelopmentRegion</key>
     <string>zh_CN</string>
     <key>CFBundleDisplayName</key>
-    <string>Fanline</string>
+    <string>MmToolBox</string>
     <key>CFBundleExecutable</key>
-    <string>Fanline</string>
+    <string>MmToolBox</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.fiveamai.Fanline</string>
+    <string>com.fiveamai.MmToolBox</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Fanline</string>
+    <string>MmToolBox</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -97,11 +99,42 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
     <true/>
     <key>LSUIElement</key>
     <true/>
+    <!-- Archives it can open: offered under Open With, never taken over as the default app. -->
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Archive</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.zip-archive</string>
+                <string>org.7-zip.7-zip-archive</string>
+                <string>com.rarlab.rar-archive</string>
+                <string>public.tar-archive</string>
+                <string>org.gnu.gnu-tar-archive</string>
+                <string>org.gnu.gnu-zip-archive</string>
+                <string>org.gnu.gnu-zip-tar-archive</string>
+                <string>public.bzip2-archive</string>
+                <string>public.tar-bzip2-archive</string>
+                <string>org.tukaani.xz-archive</string>
+                <string>public.xz-archive</string>
+                <string>public.cpio-archive</string>
+                <string>public.iso-image</string>
+                <string>com.apple.xar-archive</string>
+                <string>com.microsoft.cab</string>
+                <string>public.archive</string>
+            </array>
+        </dict>
+    </array>
 </dict>
 </plist>
 EOF
 
-chmod +x "$APP_BUNDLE/Contents/MacOS/Fanline" "$APP_BUNDLE/Contents/MacOS/mm-smc-helper"
+chmod +x "$APP_BUNDLE/Contents/MacOS/MmToolBox" "$APP_BUNDLE/Contents/MacOS/mm-smc-helper"
 touch "$APP_BUNDLE"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 if [[ -x "$LSREGISTER" ]]; then

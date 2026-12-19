@@ -2,7 +2,7 @@
 <!--
   The GitHub social preview (docs/images/social-preview.png, 1280×640): light mode on drafting paper on the left,
   dark mode on blueprint blue on the right, split along a section line A–A. It uses the README screenshots and
-  icon, so regenerate those first (Fanline --snapshot docs/images 300), then render this page from the repo root.
+  icon, so regenerate those first (MmToolBox --snapshot docs/images 300), then render this page from the repo root.
   The English one is also the banner of README.md; ?lang=zh renders the Chinese banner for README.zh-CN.md.
 
   CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -11,7 +11,7 @@
   "$CHROME" --headless=new --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=1 \
     --window-size=1280,640 --screenshot="$PWD/docs/images/social-preview-zh.png" "file://$PWD/scripts/social_preview.html?lang=zh"
 -->
-<html><head><meta charset="utf-8"><title>Fanline social preview</title>
+<html><head><meta charset="utf-8"><title>MmToolBox social preview</title>
 <style>
   html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
   .sheet { position: absolute; inset: 0; background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px; }
@@ -65,7 +65,7 @@
   <div class="abs hand" style="left:778px;top:574px;font-size:26px;font-weight:700;color:#C4432A">A</div>
 
   <img class="abs" src="../Resources/AppIcon.svg" style="left:66px;top:78px;width:132px;height:132px">
-  <div class="abs" style="left:76px;top:212px;font:700 112px 'DIN Alternate', 'DIN Condensed', sans-serif;color:#27303B;letter-spacing:-1px">Fanline</div>
+  <div class="abs" style="left:76px;top:212px;font:700 112px 'DIN Alternate', 'DIN Condensed', sans-serif;color:#27303B;letter-spacing:-1px">MmToolBox</div>
   <div id="tagline" class="abs hand" style="left:78px;top:344px;font-size:36px;font-weight:700;line-height:1.25;color:#27303B">Quiet when you want it,<br>cool when you need it.</div>
   <div id="features" class="abs" style="left:80px;top:452px;font:500 18px/1.7 'SF Mono', Menlo, monospace;letter-spacing:2px;color:rgba(39,48,59,.62)">FAN CURVES · TEMPERATURES · MENU BAR<br>APPLE SILICON · OPEN SOURCE · SWIFT</div>
   <div id="range" class="abs hand" style="left:204px;top:566px;font-size:21px;color:#C4432A">quiet ←→ cool</div>

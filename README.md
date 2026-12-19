@@ -1,16 +1,17 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Resources/AppIcon-Dark.svg">
-    <img src="Resources/AppIcon.svg" width="96" alt="Fanline icon">
+    <img src="Resources/AppIcon.svg" width="96" alt="MmToolBox icon">
   </picture>
 </p>
 
-<h1 align="center">Fanline</h1>
+<h1 align="center">MmToolBox</h1>
 
 <p align="center">
   <b>Quiet when you want it, cool when you need it.</b><br>
   Open-source fan control &amp; temperature monitor for Apple Silicon Macs such as the MacBook Pro:<br>
-  quiet and cool fan curves, live CPU/GPU temperatures and fan speed in the menu bar.
+  quiet and cool fan curves, live CPU/GPU temperatures and fan speed in the menu bar,<br>
+  plus an archive viewer: look inside a zip, 7z, rar or tar and extract only what you tick.
 </p>
 
 <p align="center">
@@ -21,10 +22,10 @@
 
 <p align="center"><a href="#install"><b>⬇ Install (about 5 minutes)</b></a> · <a href="#uninstall">Uninstall</a></p>
 
-<p align="center"><sub>♥ Like Fanline? Sponsor it on <a href="https://buymeacoffee.com/maxmininal">Buy Me a Coffee</a> or <a href="https://afdian.com/a/mmstudio">Afdian (爱发电)</a></sub></p>
+<p align="center"><sub>♥ Like MmToolBox? Sponsor it on <a href="https://buymeacoffee.com/maxmininal">Buy Me a Coffee</a> or <a href="https://afdian.com/a/mmstudio">Afdian (爱发电)</a></sub></p>
 
 <p align="center">
-  <img src="docs/images/social-preview.png" width="880" alt="Fanline: the menu bar popover in light mode and the main window in dark mode">
+  <img src="docs/images/social-preview.png" width="880" alt="MmToolBox: the menu bar popover in light mode and the main window in dark mode">
 </p>
 
 | <img src="docs/images/mode-auto.svg" width="150" alt="Auto"> | <img src="docs/images/mode-cool.svg" width="150" alt="Cool"> | <img src="docs/images/mode-chill.svg" width="150" alt="Chill"> | <img src="docs/images/mode-manual.svg" width="150" alt="Manual"> |
@@ -34,9 +35,9 @@
 <p align="center"><sub>Each mode is a curve from CPU temperature (40–105°C) to fan speed. The orange part is where the mode climbs toward full speed; the dashed line is macOS Auto as measured on an M3 MacBook Pro.</sub></p>
 
 > [!TIP]
-> **These four modes are a starting point, not the answer.** Fanline is made to be changed: sit down with an AI coding assistant (Claude Code or similar), tell it how you want your Mac to feel (silent, a cool palm rest, never throttling), and design a fan mode of your own. No Swift needed. [Here's how ↓](#design-your-own-fan-mode-with-ai)
+> **These four modes are a starting point, not the answer.** MmToolBox is made to be changed: sit down with an AI coding assistant (Claude Code or similar), tell it how you want your Mac to feel (silent, a cool palm rest, never throttling), and design a fan mode of your own. No Swift needed. [Here's how ↓](#design-your-own-fan-mode-with-ai)
 
-A tiny native macOS menu bar app for two things: **seeing what your Mac is doing** (temperature, power, memory pressure, network speed, what's heating it up) and **deciding how its fan behaves**. No third-party dependencies. Requires macOS 14+ on Apple Silicon.
+A tiny native macOS menu bar app (called Fanline until December 2026) for **seeing what your Mac is doing** (temperature, power, memory pressure, network speed, what's heating it up), **deciding how its fan behaves**, and a small toolbox: so far, **opening archives** to preview what's inside and extract just the parts you want. No third-party dependencies. Requires macOS 14+ on Apple Silicon.
 
 > [!WARNING]
 > **Personal project, use at your own risk.**
@@ -44,7 +45,7 @@ A tiny native macOS menu bar app for two things: **seeing what your Mac is doing
 > - The first time you enable fan control, it installs a **setuid-root helper** (`mm-smc-helper`) with administrator rights; from then on it can write to the SMC to change fan speed. Read the source before you use it.
 > - You build it yourself from source ([steps below](#install), no coding needed). There's no signed or notarized download, no promise of maintenance, and no support.
 >
-> **Ran into a problem, or have a different Mac?** Instead of waiting for a fix, point an AI coding assistant (Claude Code or similar) at this repo and have it adapt the code for you. The project is small (~3k lines), dependency-free, and ships with the tooling to read your Mac's sensors.
+> **Ran into a problem, or have a different Mac?** Instead of waiting for a fix, point an AI coding assistant (Claude Code or similar) at this repo and have it adapt the code for you. The project is small (~7k lines), dependency-free, and ships with the tooling to read your Mac's sensors.
 
 ---
 
@@ -60,36 +61,38 @@ You need an Apple Silicon Mac (M1 or later) on macOS 14 Sonoma or newer. It take
 xcode-select --install
 ```
 
-**3. Download, build and install Fanline.** This puts the source in a `Fanline` folder in your home folder, builds the app and copies it to Applications:
+**3. Download, build and install MmToolBox.** This puts the source in a `MmToolBox` folder in your home folder, builds the app and copies it to Applications:
 
 ```bash
-git clone https://github.com/MmABC123/Fanline.git ~/Fanline && zsh ~/Fanline/scripts/install.sh
+git clone https://github.com/MmABC123/Fanline.git ~/MmToolBox && zsh ~/MmToolBox/scripts/install.sh
 ```
 
-**4. Turn on fan control.** Fanline opens in the menu bar at the top right of the screen. Click its icon, click **Unlock fan control** and enter your Mac login password once (that installs the small helper allowed to change fan speed), then pick a fan mode.
+**4. Turn on fan control.** MmToolBox opens in the menu bar at the top right of the screen. Click its icon, click **Unlock fan control** and enter your Mac login password once (that installs the small helper allowed to change fan speed), then pick a fan mode.
 
 **Update** to the latest version later:
 
 ```bash
-git -C ~/Fanline pull && zsh ~/Fanline/scripts/install.sh
+git -C ~/MmToolBox pull && zsh ~/MmToolBox/scripts/install.sh
 ```
+
+**Installed it back when it was called Fanline?** Update the same way from your old folder: `git -C ~/Fanline pull && zsh ~/Fanline/scripts/install.sh`. The installer quits and removes `Fanline.app`, installs `MmToolBox.app` and carries your settings over. Turn **Launch at login** back on once, since macOS ties it to the app's name.
 
 <details>
 <summary><b>Or let an AI assistant install it for you</b></summary>
 
 If you use Claude Code or a similar AI coding assistant, paste this to it:
 
-> Install Fanline from https://github.com/MmABC123/Fanline on my Mac: make sure Apple's Command Line Tools are installed, clone the repo to ~/Fanline, read scripts/install.sh, then run it. Tell me what each step does before you run it.
+> Install MmToolBox from https://github.com/MmABC123/Fanline on my Mac: make sure Apple's Command Line Tools are installed, clone the repo to ~/MmToolBox, read scripts/install.sh, then run it. Tell me what each step does before you run it.
 
 </details>
 
 ### Uninstall
 
 ```bash
-zsh ~/Fanline/scripts/uninstall.sh
+zsh ~/MmToolBox/scripts/uninstall.sh
 ```
 
-It hands the fan back to macOS, then removes the app, the fan helper (asks for your password) and Fanline's settings. Afterwards you can delete the `~/Fanline` folder.
+It hands the fan back to macOS, then removes the app (and an old `Fanline.app`), the fan helper (asks for your password) and the app's settings. Afterwards you can delete the `~/MmToolBox` folder.
 
 ---
 
@@ -97,19 +100,19 @@ It hands the fan back to macOS, then removes the app, the fan helper (asks for y
 
 How a fan should behave is personal. One person wants silence and doesn't mind a warm palm rest; another wants the case cool on their lap; another only cares about the chip never throttling. It also depends on your Mac, your desk, your room, and your ears. No preset fits everyone, including the ones in this repo.
 
-Fanline is meant to be changed, and you don't need to know Swift to do it. An AI coding assistant can read the code, measure your Mac, and write the mode for you; you judge the result by ear and by touch. **This project is an invitation: work with an AI to design the fan modes you actually want.**
+MmToolBox is meant to be changed, and you don't need to know Swift to do it. An AI coding assistant can read the code, measure your Mac, and write the mode for you; you judge the result by ear and by touch. **This project is an invitation: work with an AI to design the fan modes you actually want.**
 
-That's how Fanline's own modes came about. We read every temperature sensor on the test Mac, ran full-load tests while logging them, found which sensors track the chip, the interior, and the case, and shaped the Cool and Chill curves from that data. You can do the same:
+That's how MmToolBox's own modes came about. We read every temperature sensor on the test Mac, ran full-load tests while logging them, found which sensors track the chip, the interior, and the case, and shaped the Cool and Chill curves from that data. You can do the same:
 
 1. **Say what you want**: quiet, a cool palm rest, a cool lap, no throttling, battery life… in plain words.
-2. **Let it read your sensors**: build the app, then run `./Fanline.app/Contents/MacOS/mm-smc-helper status`. Ask your assistant to dump every temperature key on your Mac and work out which ones matter.
+2. **Let it read your sensors**: build the app, then run `./MmToolBox.app/Contents/MacOS/mm-smc-helper status`. Ask your assistant to dump every temperature key on your Mac and work out which ones matter.
 3. **Measure**: have the assistant run a load test (for example 10 minutes of full CPU load) while logging fan speed and temperatures, then compare.
-4. **Shape it**: each mode is a `FanModeProfile` in [`FanCurveControllers.swift`](Sources/Fanline/Services/FanCurveControllers.swift): the curve points (slope and climb), the setpoint, the case and interior lift, how fast it ramps up and down. Change one, add a fifth mode next to the four, or write a new controller.
+4. **Shape it**: each mode is a `FanModeProfile` in [`FanCurveControllers.swift`](Sources/MmToolBox/Services/FanCurveControllers.swift): the curve points (slope and climb), the setpoint, the case and interior lift, how fast it ramps up and down. Change one, add a fifth mode next to the four, or write a new controller.
 5. **Live with it**: `zsh scripts/install.sh` installs your version. The curve chart in the app is drawn from your profile, and the live dot shows the fan following it. Use it for a day, tell the assistant what felt wrong, and go again.
 
 A prompt to start with:
 
-> This is Fanline, a fan control app for Apple Silicon Macs. My Mac is a *[model]*. I want *[what you care about]*. Read the code, list the temperature sensors on my Mac, run a 10-minute load test logging fan speed and temperatures, and propose a new fan mode for me. Keep the 105°C safety fallback. Explain what you changed before I install it.
+> This is MmToolBox, a fan control app for Apple Silicon Macs. My Mac is a *[model]*. I want *[what you care about]*. Read the code, list the temperature sensors on my Mac, run a 10-minute load test logging fan speed and temperatures, and propose a new fan mode for me. Keep the 105°C safety fallback. Explain what you changed before I install it.
 
 Or something smaller:
 
@@ -143,8 +146,13 @@ Whatever you change, keep the safety nets: the 105°C fallback, full speed when 
   - **Network speed**: current download / upload under the readouts in the popover and window, summed over Wi-Fi, Ethernet and other physical interfaces (VPN tunnels and loopback are left out so nothing is counted twice). Decimal units, like Activity Monitor.
   - Click for a popover; right-click or `↗` for a pinnable window with **5-minute temperature / fan / throttling history**, **GPU busy %** and **whole-system power (W)**.
   - **Heat source**: hidden while the Mac is idle; when it's working, shows the busiest process, expandable to the top 3 with switch to / quit / force quit.
+- **Archives** (the toolbox): open a zip, 7z, rar, tar / tar.gz / tar.bz2 / tar.xz, gz, iso, cpio, xar or cab from Finder (**Open With › MmToolBox**, or drop it on the Dock icon), from the popover, or by dropping it on the box in the window.
+  - The archive opens as a tree: sizes, dates, a padlock on encrypted files. Tick or untick any file or folder; Space or double-click shows a file in **Quick Look** before you extract anything.
+  - **Extract** writes what you ticked next to the archive (or wherever you choose). Paths start from the deepest folder the ticked items share; one item lands as itself, several go in a folder named after the archive, and nothing is ever overwritten (`name 2`).
+  - Zips made on Windows with Chinese (GBK), Japanese or other legacy file names come out readable. Password-protected zips ask for the password. `__MACOSX` clutter is hidden, `../` paths can't escape the destination, and files from a downloaded archive keep the "downloaded from the internet" mark, so Gatekeeper still checks them.
+  - Built on the libarchive that ships with macOS: nothing extra to install. MmToolBox never makes itself the default app for archives; double-clicks still go to Archive Utility unless you change that in Finder.
 - **Light**: samples every 2 s and only does the expensive work when it matters (no process scan while idle, SMC key lookups cached, HID sensors read only as a fallback). About 1–2% of one core with the window open.
-- **Native and bilingual**: Swift + SwiftUI + AppKit + IOKit (AppleSMC) + Mach/libproc, English/Chinese, drawn like a hand-drafted sheet: pencil on grid paper in light mode, a blueprint in dark mode.
+- **Native and bilingual**: Swift + SwiftUI + AppKit + IOKit (AppleSMC) + Mach/libproc + libarchive, English/Chinese, drawn like a hand-drafted sheet: pencil on grid paper in light mode, a blueprint in dark mode.
 
 ---
 
@@ -154,7 +162,7 @@ Build the app in place and run it from the repo, without copying it to Applicati
 
 ```bash
 zsh scripts/build_app.sh
-open Fanline.app
+open MmToolBox.app
 ```
 
 The first time you enable fan control, click "Unlock fan control" and enter your administrator password once. The app installs `mm-smc-helper` as `/Library/PrivilegedHelperTools/com.fiveamai.mm-smc-helper` (setuid root), and all SMC writes go through it from then on. The app never replaces an installed helper; `scripts/install.sh` refreshes it when the newly built one differs.
@@ -162,13 +170,13 @@ The first time you enable fan control, click "Unlock fan control" and enter your
 Check sensors and fans from the command line:
 
 ```bash
-./Fanline.app/Contents/MacOS/mm-smc-helper status
+./MmToolBox.app/Contents/MacOS/mm-smc-helper status
 ```
 
 Regenerate the README images (popover and window in English/Chinese, light/dark, plus the mode curves) from live readings. It never touches the fan or your settings; the number is how many seconds of history to collect first:
 
 ```bash
-./Fanline.app/Contents/MacOS/Fanline --snapshot docs/images 300
+./MmToolBox.app/Contents/MacOS/MmToolBox --snapshot docs/images 300
 ```
 
 ### Package a DMG (for your own machines)
@@ -177,10 +185,10 @@ Regenerate the README images (popover and window in English/Chinese, light/dark,
 zsh scripts/package_dmg.sh 1.0.0
 ```
 
-The output lands in `dist/Fanline-1.0.0-arm64.dmg` with its SHA-256 printed. Without Apple Developer signing and notarization, macOS will refuse to open it on another Mac until you run:
+The output lands in `dist/MmToolBox-1.0.0-arm64.dmg` with its SHA-256 printed. Without Apple Developer signing and notarization, macOS will refuse to open it on another Mac until you run:
 
 ```bash
-xattr -cr /Applications/Fanline.app
+xattr -cr /Applications/MmToolBox.app
 ```
 
 ---
@@ -194,34 +202,37 @@ Resources/
 ├── AppIcon-Dark.icns / .svg The blueprint version, used in the Dock in dark mode
 └── MenuBarIcon.svg          Menu bar icon source
 Sources/
+├── CArchive/                C declarations for the system libarchive (macOS ships no header)
 ├── CSMCKit/                 C: AppleSMC read/write + IOHID temperature sensors
 ├── SMCKit/                  Swift: SMCClient — thermal snapshot, power, fan control
 ├── mm-smc-helper/           Root helper CLI: status / auto / set / ratio
-└── Fanline/                 Menu bar app and main window
-    ├── main.swift           Status item, popover and window lifecycle
+└── MmToolBox/               Menu bar app, main window and archive windows
+    ├── main.swift           Status item, popover, window lifecycle, Open With
     ├── MenuBarReadout.swift Menu bar items, text formatting and fixed width
     ├── AppState.swift       Sampling loop, fan modes, safety nets, preferences
     ├── L10n.swift           English/Chinese strings
     ├── Snapshot.swift       `--snapshot`: renders the README images
+    ├── Archive/             ArchiveEngine (list / extract via libarchive), ArchiveSession
+    │                        (tree, ticks, extraction plan), ArchiveWindows (Quick Look, keys)
     ├── Services/            FanCurveControllers (Cool/Chill profiles), FanControlService,
     │                        SystemMonitorService, NetworkMonitorService, ProcessSampler
-    └── Views/               MenuBarPopoverView, MainWindowView, Components,
-                             FanCurveChart, MenuBarSettingsSection, MmDesignSystem
+    └── Views/               MenuBarPopoverView, MainWindowView, Components, FanCurveChart,
+                             MenuBarSettingsSection, ToolboxSection, ArchiveView, MmDesignSystem
 scripts/
-├── build_app.sh             Native build that produces Fanline.app
+├── build_app.sh             Native build that produces MmToolBox.app
 ├── generate_icon.swift      Draws both app icons (.icns and .svg)
 ├── install.sh               Builds, installs to Applications, refreshes the helper
 ├── package_dmg.sh           Packages a DMG
 └── uninstall.sh             Removes the app, the helper and its settings
 ```
 
-> The build script calls the Command Line Tools `swiftc` directly, without the SwiftUI macro plugins, so views don't use `@State`; all UI state lives in `AppState`.
+> The build script calls the Command Line Tools `swiftc` directly, without the SwiftUI macro plugins, so views don't use `@State`; all UI state lives in `AppState` (and `ArchiveSession` for an archive window).
 
 ---
 
 ## Sponsor
 
-Fanline is free and stays free. If it keeps your Mac quiet or cool and you'd like to say thanks, you can sponsor it on [Buy Me a Coffee](https://buymeacoffee.com/maxmininal) or [Afdian (爱发电)](https://afdian.com/a/mmstudio).
+MmToolBox is free and stays free. If it keeps your Mac quiet or cool and you'd like to say thanks, you can sponsor it on [Buy Me a Coffee](https://buymeacoffee.com/maxmininal) or [Afdian (爱发电)](https://afdian.com/a/mmstudio).
 
 ---
 

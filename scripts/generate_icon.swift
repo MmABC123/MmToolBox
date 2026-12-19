@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Draws the Fanline icon, a gauge drawn as on a drafting sheet, and writes it as an .icns (and optionally
+// Draws the MmToolBox icon, a gauge drawn as on a drafting sheet, and writes it as an .icns (and optionally
 // an SVG with the same drawing, for the README).
 //   swift scripts/generate_icon.swift <out.icns> [light|dark] [out.svg]
 // light: pencil on drafting paper (the main icon, shown in Finder and on GitHub).
