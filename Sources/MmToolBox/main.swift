@@ -45,6 +45,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }, onOpenArchive: { [weak self] in
                 self?.popover.performClose(nil)
                 ArchiveWindows.shared.chooseAndOpen()
+            }, onCompress: { [weak self] in
+                self?.popover.performClose(nil)
+                ArchiveWindows.shared.chooseAndCompress()
             })
         )
         hosting.sizingOptions = .preferredContentSize

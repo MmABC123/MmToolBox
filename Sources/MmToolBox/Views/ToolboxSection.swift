@@ -1,8 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The main window's tools, one dashed row each. For now one: open an archive to look inside and
-/// extract parts of it (click to choose, or drop it here).
+/// The main window's tools, side by side as dashed boxes: click one, or drop files on it.
 struct ToolboxSection: View {
     @ObservedObject var appState: AppState
     @ObservedObject var archives = ArchiveWindows.shared
@@ -10,49 +9,59 @@ struct ToolboxSection: View {
 
     var body: some View {
         let t = appState.t
-        let isTargeted = archives.isDropTargeted
-        Button {
-            archives.chooseAndOpen()
-        } label: {
+        HStack(spacing: 10) {
+            tool(icon: "archivebox", title: t.archiveTool, hint: t.archiveDropHint, id: "toolbox.archive",
+                 isTargeted: archives.isDropTargeted, action: archives.chooseAndOpen)
+                .help("zip · 7z · rar · tar · gz · bz2 · xz · iso · pkg · cab")
+                .modifier(DropTarget(isTargeted: $archives.isDropTargeted) { archives.open(providers: $0) })
+            tool(icon: "doc.zipper", title: t.compressTool, hint: t.compressDropHint, id: "toolbox.compress",
+                 isTargeted: archives.isCompressDropTargeted, action: archives.chooseAndCompress)
+                .help("zip · 7z · tar.gz · tar.xz")
+                .modifier(DropTarget(isTargeted: $archives.isCompressDropTargeted) { archives.compress(providers: $0) })
+        }
+    }
+
+    private func tool(icon: String, title: String, hint: String, id: String, isTargeted: Bool,
+                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             HStack(spacing: 9) {
-                Image(systemName: "archivebox")
+                Image(systemName: icon)
                     .font(.system(size: 15, weight: .light))
                     .foregroundStyle(theme.accent)
-                Text(t.archiveTool)
-                    .font(MmFont.hand(14, bold: true))
-                    .foregroundStyle(theme.ink)
-                Text(t.archiveDropHint)
-                    .font(MmFont.hand(12))
-                    .foregroundStyle(theme.soft)
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .font(MmFont.hand(14, bold: true))
+                        .foregroundStyle(theme.ink)
+                    Text(hint)
+                        .font(MmFont.hand(11.5))
+                        .foregroundStyle(theme.soft)
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 7)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("zip · 7z · rar · tar · gz · bz2 · xz · iso · pkg · cab")
-        .sketchBorder(isTargeted ? theme.accent : theme.border, id: "toolbox.archive",
+        .sketchBorder(isTargeted ? theme.accent : theme.border, id: id,
                       lineWidth: isTargeted ? 1.2 : 0.9, dashed: true,
                       fill: isTargeted ? theme.selectionFill : nil)
-        .modifier(ArchiveDropTarget(archives: archives))
     }
 }
 
-/// Accepts archives dropped from Finder. Left off when rendering README images: ImageRenderer can't draw
+/// Accepts files dropped from Finder. Left off when rendering README images: ImageRenderer can't draw
 /// the AppKit view a drop target needs.
-private struct ArchiveDropTarget: ViewModifier {
-    @ObservedObject var archives: ArchiveWindows
+private struct DropTarget: ViewModifier {
+    @Binding var isTargeted: Bool
+    let perform: ([NSItemProvider]) -> Bool
 
     func body(content: Content) -> some View {
         if AppState.isSnapshotMode {
             content
         } else {
-            content.onDrop(of: [UTType.fileURL], isTargeted: $archives.isDropTargeted) { providers in
-                archives.open(providers: providers)
-            }
+            content.onDrop(of: [UTType.fileURL], isTargeted: $isTargeted, perform: perform)
         }
     }
 }

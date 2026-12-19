@@ -144,6 +144,36 @@ public struct Strings: Sendable {
     public let archiveWriteFailed: @Sendable (String) -> String
     public let archiveHeaderPassword: String
 
+    // Toolbox: compressing
+    public let compressTool: String
+    public let compressDropHint: String
+    public let compressMenu: String
+    public let chooseFilesMessage: String
+    public let defaultArchiveName: String
+    public let compressScanning: String
+    /// (chosen items, files, total size)
+    public let compressSummary: @Sendable (Int, Int, String) -> String
+    public let compressEmpty: String
+    public let addItems: String
+    public let removeItem: String
+    public let formatLabel: String
+    public let fileNameLabel: String
+    public let saveTo: String
+    public let usePassword: String
+    public let passwordZipOnly: String
+    public let encryptionAES: String
+    public let encryptionZipCrypto: String
+    public let encryptionAESNote: String
+    public let encryptionZipCryptoNote: String
+    public let excludeClutter: String
+    public let compressButton: String
+    public let compressing: @Sendable (Int) -> String
+    /// (file name, size)
+    public let compressedTo: @Sendable (String, String) -> String
+    public let compressFailures: @Sendable (Int) -> String
+    public let compressFailed: @Sendable (String) -> String
+    public let passwordNeededToCompress: String
+
     public static let en = Strings(
         cpu: "CPU",
         pressure: "PRESSURE",
@@ -214,7 +244,7 @@ public struct Strings: Sendable {
         launchAtLoginFailed: { "Couldn't change launch at login: \($0)" },
         toolbox: "Toolbox",
         archiveTool: "Unarchive",
-        archiveDropHint: "drop an archive here or click to choose",
+        archiveDropHint: "drop an archive or click",
         openArchive: "Unarchive…",
         openArchiveMessage: "Choose an archive to look inside",
         archiveLoading: "Reading the archive…",
@@ -247,7 +277,33 @@ public struct Strings: Sendable {
         ok: "OK",
         archiveUnreadable: { "Couldn't read this archive: \($0)" },
         archiveWriteFailed: { "Couldn't write the files: \($0)" },
-        archiveHeaderPassword: "Even the file list of this archive is password-protected, which isn't supported yet"
+        archiveHeaderPassword: "Even the file list of this archive is password-protected, which isn't supported yet",
+        compressTool: "Compress",
+        compressDropHint: "drop files or click",
+        compressMenu: "Compress…",
+        chooseFilesMessage: "Choose files and folders to compress",
+        defaultArchiveName: "Archive",
+        compressScanning: "Counting files…",
+        compressSummary: { "\($0) \($0 == 1 ? "item" : "items") · \($1) \($1 == 1 ? "file" : "files") · \($2)" },
+        compressEmpty: "Drop files or folders here, or add them",
+        addItems: "Add…",
+        removeItem: "Remove from the list",
+        formatLabel: "FORMAT",
+        fileNameLabel: "NAME",
+        saveTo: "SAVE TO",
+        usePassword: "Password",
+        passwordZipOnly: "only ZIP can have a password",
+        encryptionAES: "AES-256",
+        encryptionZipCrypto: "Compatible",
+        encryptionAESNote: "Strong. Archive Utility and Windows' built-in unzip can't open it; 7-Zip, Keka or MmToolBox can.",
+        encryptionZipCryptoNote: "Opens anywhere, Finder included, but the old ZipCrypto scheme is easy to crack.",
+        excludeClutter: "Leave out .DS_Store and other Mac clutter",
+        compressButton: "Compress",
+        compressing: { "Compressing… \($0)%" },
+        compressedTo: { "Saved “\($0)” · \($1)" },
+        compressFailures: { $0 == 1 ? "1 item couldn't be read and was left out" : "\($0) items couldn't be read and were left out" },
+        compressFailed: { "Couldn't make the archive: \($0)" },
+        passwordNeededToCompress: "Type a password, or untick Password"
     )
 
     public static let zh = Strings(
@@ -320,7 +376,7 @@ public struct Strings: Sendable {
         launchAtLoginFailed: { "开机启动设置失败：\($0)" },
         toolbox: "工具箱",
         archiveTool: "解压缩",
-        archiveDropHint: "把压缩包拖到这里，或点击选择",
+        archiveDropHint: "拖入压缩包或点击",
         openArchive: "解压缩…",
         openArchiveMessage: "选择要查看的压缩包",
         archiveLoading: "正在读取压缩包…",
@@ -353,6 +409,32 @@ public struct Strings: Sendable {
         ok: "确定",
         archiveUnreadable: { "读不了这个压缩包：\($0)" },
         archiveWriteFailed: { "写入文件失败：\($0)" },
-        archiveHeaderPassword: "这个压缩包连文件列表都加了密码，暂不支持"
+        archiveHeaderPassword: "这个压缩包连文件列表都加了密码，暂不支持",
+        compressTool: "压缩",
+        compressDropHint: "拖入文件或点击",
+        compressMenu: "压缩…",
+        chooseFilesMessage: "选择要压缩的文件和文件夹",
+        defaultArchiveName: "压缩包",
+        compressScanning: "正在统计文件…",
+        compressSummary: { "\($0) 项 · \($1) 个文件 · \($2)" },
+        compressEmpty: "把文件或文件夹拖到这里，或点「添加」",
+        addItems: "添加…",
+        removeItem: "从列表移除",
+        formatLabel: "格式",
+        fileNameLabel: "文件名",
+        saveTo: "保存到",
+        usePassword: "设置密码",
+        passwordZipOnly: "只有 ZIP 能设密码",
+        encryptionAES: "AES-256",
+        encryptionZipCrypto: "兼容",
+        encryptionAESNote: "加密强。访达和 Windows 自带的解压打不开，要用 7-Zip、Keka 或 MmToolBox。",
+        encryptionZipCryptoNote: "哪里都能打开（包括访达），但老式 ZipCrypto 加密很容易被破解。",
+        excludeClutter: "不包含 .DS_Store 等 Mac 杂项文件",
+        compressButton: "压缩",
+        compressing: { "正在压缩… \($0)%" },
+        compressedTo: { "已保存「\($0)」· \($1)" },
+        compressFailures: { "有 \($0) 项读不了，已跳过" },
+        compressFailed: { "压缩失败：\($0)" },
+        passwordNeededToCompress: "请输入密码，或取消勾选「设置密码」"
     )
 }

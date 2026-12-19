@@ -11,7 +11,7 @@
   <b>Quiet when you want it, cool when you need it.</b><br>
   Open-source fan control &amp; temperature monitor for Apple Silicon Macs such as the MacBook Pro:<br>
   quiet and cool fan curves, live CPU/GPU temperatures and fan speed in the menu bar,<br>
-  plus an archive viewer: look inside a zip, 7z, rar or tar and extract only what you tick.
+  plus an archive tool: look inside a zip, 7z, rar or tar and extract only what you tick, or pack files into a zip, 7z or tar.gz.
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 > [!TIP]
 > **These four modes are a starting point, not the answer.** MmToolBox is made to be changed: sit down with an AI coding assistant (Claude Code or similar), tell it how you want your Mac to feel (silent, a cool palm rest, never throttling), and design a fan mode of your own. No Swift needed. [Here's how ↓](#design-your-own-fan-mode-with-ai)
 
-A tiny native macOS menu bar app (called Fanline until December 2026) for **seeing what your Mac is doing** (temperature, power, memory pressure, network speed, what's heating it up), **deciding how its fan behaves**, and a small toolbox: so far, **opening archives** to preview what's inside and extract just the parts you want. No third-party dependencies. Requires macOS 14+ on Apple Silicon.
+A tiny native macOS menu bar app (called Fanline until December 2026) for **seeing what your Mac is doing** (temperature, power, memory pressure, network speed, what's heating it up), **deciding how its fan behaves**, and a small toolbox: **opening archives** to preview what's inside and extract just the parts you want, and **compressing** files into one. No third-party dependencies. Requires macOS 14+ on Apple Silicon.
 
 > [!WARNING]
 > **Personal project, use at your own risk.**
@@ -45,7 +45,7 @@ A tiny native macOS menu bar app (called Fanline until December 2026) for **seei
 > - The first time you enable fan control, it installs a **setuid-root helper** (`mm-smc-helper`) with administrator rights; from then on it can write to the SMC to change fan speed. Read the source before you use it.
 > - You build it yourself from source ([steps below](#install), no coding needed). There's no signed or notarized download, no promise of maintenance, and no support.
 >
-> **Ran into a problem, or have a different Mac?** Instead of waiting for a fix, point an AI coding assistant (Claude Code or similar) at this repo and have it adapt the code for you. The project is small (~7k lines), dependency-free, and ships with the tooling to read your Mac's sensors.
+> **Ran into a problem, or have a different Mac?** Instead of waiting for a fix, point an AI coding assistant (Claude Code or similar) at this repo and have it adapt the code for you. The project is small (~8k lines), dependency-free, and ships with the tooling to read your Mac's sensors.
 
 ---
 
@@ -146,13 +146,17 @@ Whatever you change, keep the safety nets: the 105°C fallback, full speed when 
   - **Network speed**: current download / upload under the readouts in the popover and window, summed over Wi-Fi, Ethernet and other physical interfaces (VPN tunnels and loopback are left out so nothing is counted twice). Decimal units, like Activity Monitor.
   - Click for a popover; right-click or `↗` for a pinnable window with **5-minute temperature / fan / throttling history**, **GPU busy %** and **whole-system power (W)**.
   - **Heat source**: hidden while the Mac is idle; when it's working, shows the busiest process, expandable to the top 3 with switch to / quit / force quit.
-- **Archives** (the toolbox): open a zip, 7z, rar, tar (plain, .gz, .bz2, .xz, .lzma, .lz, .Z), iso, xar / .pkg, cab, cpio, ar / .deb or lha from Finder (**Open With › MmToolBox**, or drop it on the Dock icon), from the popover, or by dropping it on the box in the window.
+- **Archives** (the toolbox): open a zip, 7z, rar, tar (plain, .gz, .bz2, .xz, .lzma, .lz, .Z), iso, xar / .pkg, cab, cpio, ar / .deb or lha from Finder (**Open With › MmToolBox**, or drop it on the Dock icon), from the popover, or by dropping it on the **Unarchive** box in the window.
   - The archive opens as a tree: sizes, dates, a padlock on encrypted files. Tick or untick any file or folder; Space or double-click shows a file in **Quick Look** before you extract anything.
   - **Extract** writes what you ticked next to the archive (or wherever you choose). Paths start from the deepest folder the ticked items share; one item lands as itself, several go in a folder named after the archive, and nothing is ever overwritten (`name 2`).
   - Zips made on Windows with Chinese (GBK), Japanese or other legacy file names come out readable. Password-protected zips ask for the password. `__MACOSX` clutter is hidden, `../` paths can't escape the destination, and files from a downloaded archive keep the "downloaded from the internet" mark, so Gatekeeper still checks them.
   - A lone compressed file (`notes.txt.gz`, `.bz2`, `.xz`, `.lzma`, `.lz`, `.Z`) opens as the one file inside.
   - Not supported: `.zst` and `.lz4` (the system libarchive leaves those to command-line tools a Finder-launched app can't rely on), encrypted 7z and RAR, and `.dmg` (a disk image, not an archive).
-  - Built on the libarchive that ships with macOS: nothing extra to install. MmToolBox never makes itself the default app for archives; double-clicks still go to Archive Utility unless you change that in Finder.
+- **Compress** (the toolbox): drop files and folders on the **Compress** box in the window, or use the popover's compress icon, and they go into one archive.
+  - **ZIP**, **7Z** (LZMA2, usually the smallest), **TAR.GZ** or **TAR.XZ**. One item is named after itself, several are called “Archive”; it's saved next to the first item (or wherever you choose) and never overwrites anything (`Archive 2.zip`).
+  - ZIP can take a password: **AES-256** (strong, but Archive Utility and Windows' built-in unzip can't open it; 7-Zip, Keka or MmToolBox can) or **Compatible** (the old ZipCrypto scheme: opens anywhere, Finder included, but is easy to crack).
+  - File names are stored as UTF-8, flagged as such, so they read correctly on Windows too. `.DS_Store`, `._` files and other Mac clutter are left out unless you untick that. Symlinks stay symlinks, permissions and dates are kept, and an unreadable file is skipped and reported rather than failing the whole archive.
+- Both are built on the libarchive that ships with macOS: nothing extra to install. MmToolBox never makes itself the default app for archives; double-clicks still go to Archive Utility unless you change that in Finder.
 - **Light**: samples every 2 s and only does the expensive work when it matters (no process scan while idle, SMC key lookups cached, HID sensors read only as a fallback). About 1–2% of one core with the window open.
 - **Native and bilingual**: Swift + SwiftUI + AppKit + IOKit (AppleSMC) + Mach/libproc + libarchive, English/Chinese, drawn like a hand-drafted sheet: pencil on grid paper in light mode, a blueprint in dark mode.
 
@@ -215,11 +219,13 @@ Sources/
     ├── L10n.swift           English/Chinese strings
     ├── Snapshot.swift       `--snapshot`: renders the README images
     ├── Archive/             ArchiveEngine (list / extract via libarchive), ArchiveSession
-    │                        (tree, ticks, extraction plan), ArchiveWindows (Quick Look, keys)
+    │                        (tree, ticks, extraction plan), ArchiveWindows (Quick Look, keys),
+    │                        CompressEngine / CompressSession (making archives)
     ├── Services/            FanCurveControllers (Cool/Chill profiles), FanControlService,
     │                        SystemMonitorService, NetworkMonitorService, ProcessSampler
     └── Views/               MenuBarPopoverView, MainWindowView, Components, FanCurveChart,
-                             MenuBarSettingsSection, ToolboxSection, ArchiveView, MmDesignSystem
+                             MenuBarSettingsSection, ToolboxSection, ArchiveView,
+                             CompressView, MmDesignSystem
 scripts/
 ├── build_app.sh             Native build that produces MmToolBox.app
 ├── generate_icon.swift      Draws both app icons (.icns and .svg)
@@ -228,7 +234,7 @@ scripts/
 └── uninstall.sh             Removes the app, the helper and its settings
 ```
 
-> The build script calls the Command Line Tools `swiftc` directly, without the SwiftUI macro plugins, so views don't use `@State`; all UI state lives in `AppState` (and `ArchiveSession` for an archive window).
+> The build script calls the Command Line Tools `swiftc` directly, without the SwiftUI macro plugins, so views don't use `@State`; all UI state lives in `AppState` (and `ArchiveSession` / `CompressSession` for archive and compress windows).
 
 ---
 

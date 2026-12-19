@@ -11,7 +11,7 @@
   <b>该安静时安静，该凉快时凉快。</b><br>
   开源的 Mac 风扇控制与温度监控工具，适用于 MacBook Pro 等 Apple Silicon Mac：<br>
   静音和散热两种风扇曲线，菜单栏实时显示 CPU/GPU 温度和风扇转速；<br>
-  另带一个解压工具：打开 zip、7z、rar、tar 先看里面有什么，只解压勾选的部分。
+  另带压缩工具：打开 zip、7z、rar、tar 先看里面有什么，只解压勾选的部分；也能把文件打成 zip、7z 或 tar.gz。
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 > [!TIP]
 > **这四个模式只是起点，不是答案。** MmToolBox 生来就是让你改的：和 AI 编程助手（Claude Code 等）一起，告诉它你想要 Mac 什么样（安静、掌托凉、永不降频），设计一个属于你自己的风扇模式。不会写 Swift 也没关系。[怎么做 ↓](#和-ai-一起设计你自己的风扇模式)
 
-一个极简的原生 macOS 菜单栏工具（2026 年 12 月前叫 Fanline）：**看清 Mac 在干什么**（温度、功耗、内存压力、网速、谁在发热），**决定风扇怎么转**，外加一个小工具箱，目前有**解压缩**：打开压缩包先预览里面的内容，再只解压你要的部分。零第三方依赖，要求 macOS 14+、Apple Silicon。
+一个极简的原生 macOS 菜单栏工具（2026 年 12 月前叫 Fanline）：**看清 Mac 在干什么**（温度、功耗、内存压力、网速、谁在发热），**决定风扇怎么转**，外加一个小工具箱：**解压缩**（打开压缩包先预览里面的内容，再只解压你要的部分）和**压缩**（把文件打成一个压缩包）。零第三方依赖，要求 macOS 14+、Apple Silicon。
 
 > [!WARNING]
 > **个人项目，风险自负。**
@@ -45,7 +45,7 @@
 > - 首次开启风扇控制时会以管理员权限安装一个 **setuid root 的辅助程序**（`mm-smc-helper`），之后它可以直接写 SMC 改风扇转速。使用前请先阅读源码。
 > - 需要自行从源码编译（[步骤见下方](#安装)，不需要会写代码）；不提供签名或公证过的安装包，不保证维护，也不提供支持。
 >
-> **遇到问题，或者你的 Mac 不是同一款？** 与其等别人修，不如直接让你的 AI 编程助手（Claude Code 等）接入这个仓库帮你改。项目很小（约 7 千行）、零依赖，读取本机传感器的工具也都在仓库里。
+> **遇到问题，或者你的 Mac 不是同一款？** 与其等别人修，不如直接让你的 AI 编程助手（Claude Code 等）接入这个仓库帮你改。项目很小（约 8 千行）、零依赖，读取本机传感器的工具也都在仓库里。
 
 ---
 
@@ -146,13 +146,17 @@ MmToolBox 自己的模式就是这么来的：我们读出测试机上全部的�
   - **网速**：弹窗和主窗口的读数下方显示当前下载 / 上传速度，统计 Wi-Fi、以太网等物理网卡（不计 VPN 隧道和本机回环，避免重复计算），单位与「活动监视器」一致（十进制）。
   - 左键弹窗快速查看与调节；右键或点 `↗` 打开可置顶主窗口，含 **近 5 分钟温度/风扇/降频曲线**、**GPU 使用率**与 **整机实时功耗（W）**。
   - **可交互发热源**：机器空闲时自动隐藏，发热时显示头号高耗进程，点击展开 Top 3，支持一键切换、退出或强退。
-- **解压缩**（工具箱）：zip、7z、rar、tar（含 .gz、.bz2、.xz、.lzma、.lz、.Z）、iso、xar / .pkg、cab、cpio、ar / .deb、lha 都能打开。可以在访达里右键「打开方式 › MmToolBox」、拖到程序坞图标上、从菜单栏弹窗打开，或拖进主窗口的虚线框。
+- **解压缩**（工具箱）：zip、7z、rar、tar（含 .gz、.bz2、.xz、.lzma、.lz、.Z）、iso、xar / .pkg、cab、cpio、ar / .deb、lha 都能打开。可以在访达里右键「打开方式 › MmToolBox」、拖到程序坞图标上、从菜单栏弹窗打开，或拖进主窗口的「解压缩」框。
   - 压缩包以目录树展开：大小、日期，加密的文件带小锁。文件和文件夹都能单独勾选或取消；按空格或双击用**快速查看**预览，先看再决定解不解。
   - **解压**时把勾选的内容放到压缩包旁边（也可以另选位置）。路径从勾选项共同所在的最深文件夹算起；只有一项就直接放出来，多项就放进以压缩包命名的文件夹；从不覆盖已有文件（重名会变成「名字 2」）。
   - Windows 上打的、用 GBK 等旧编码存中文文件名的 zip 也能正常显示；带密码的 zip 会提示输入密码。`__MACOSX` 杂项自动隐藏，`../` 之类的路径跑不出目标文件夹；从网上下载的压缩包，解出来的文件仍带「来自互联网」标记，Gatekeeper 照常检查。
   - 只压了一个文件的（`日志.txt.gz`、`.bz2`、`.xz`、`.lzma`、`.lz`、`.Z`）会显示成里面那一个文件。
   - 暂不支持：`.zst` 和 `.lz4`（系统自带的 libarchive 要借助命令行工具才能解，从访达启动的 App 靠不上）、加密的 7z 和 RAR，以及 `.dmg`（磁盘映像，不是压缩包）。
-  - 用的是 macOS 自带的 libarchive，不用另装任何东西。MmToolBox 不会把自己设成压缩包的默认打开方式，双击压缩包仍然交给「归档实用工具」，除非你自己在访达里改。
+- **压缩**（工具箱）：把文件和文件夹拖到主窗口的「压缩」框里，或点菜单栏弹窗里的压缩图标，打成一个压缩包。
+  - 可选 **ZIP**、**7Z**（LZMA2，通常最小）、**TAR.GZ**、**TAR.XZ**。只有一项就用它自己的名字，多项就叫「压缩包」；默认存在第一项旁边（也可以另选位置），从不覆盖已有文件（「压缩包 2.zip」）。
+  - ZIP 可以设密码：**AES-256**（加密强，但访达和 Windows 自带的解压打不开，要用 7-Zip、Keka 或 MmToolBox）或**兼容**（老式 ZipCrypto：哪里都能打开，包括访达，但很容易被破解）。
+  - 文件名以 UTF-8 存储并打上标记，拿到 Windows 上中文也不会乱码。默认不包含 `.DS_Store`、`._` 文件等 Mac 杂项（可以取消勾选）。符号链接仍是链接，权限和日期都保留；读不了的文件会跳过并提示，不会让整个压缩失败。
+- 两者用的都是 macOS 自带的 libarchive，不用另装任何东西。MmToolBox 不会把自己设成压缩包的默认打开方式，双击压缩包仍然交给「归档实用工具」，除非你自己在访达里改。
 - **轻量**：每 2 秒采样一次，只在需要时做耗时的事（闲置时不扫描进程、缓存 SMC 传感器信息、HID 传感器只作后备）。主窗口开着时约占单核 1–2%。
 - **原生与双语**：Swift + SwiftUI + AppKit + IOKit（AppleSMC）+ Mach/libproc + libarchive，内置中/英切换；界面像一张手绘工程图：浅色是绘图纸上的铅笔线，深色是蓝图。
 
@@ -215,11 +219,13 @@ Sources/
     ├── L10n.swift           中/英文案表
     ├── Snapshot.swift       `--snapshot`：生成 README 图片
     ├── Archive/             ArchiveEngine（经 libarchive 列目录/解压）、ArchiveSession
-    │                        （目录树、勾选、解压规划）、ArchiveWindows（快速查看、按键）
+    │                        （目录树、勾选、解压规划）、ArchiveWindows（快速查看、按键）、
+    │                        CompressEngine / CompressSession（打包压缩）
     ├── Services/            FanCurveControllers（冷静/清凉参数）、FanControlService、
     │                        SystemMonitorService、NetworkMonitorService、ProcessSampler
     └── Views/               MenuBarPopoverView、MainWindowView、Components、FanCurveChart、
-                             MenuBarSettingsSection、ToolboxSection、ArchiveView、MmDesignSystem
+                             MenuBarSettingsSection、ToolboxSection、ArchiveView、
+                             CompressView、MmDesignSystem
 scripts/
 ├── build_app.sh             原生编译并生成 MmToolBox.app
 ├── generate_icon.swift      绘制两款应用图标（.icns 与 .svg）
@@ -228,7 +234,7 @@ scripts/
 └── uninstall.sh             删除 App、辅助程序和设置
 ```
 
-> 构建脚本直接调用 Command Line Tools 的 `swiftc`，无 SwiftUI 宏插件依赖，因此视图内不使用 `@State`，界面状态统一由 `AppState`（压缩包窗口则是 `ArchiveSession`）管理。
+> 构建脚本直接调用 Command Line Tools 的 `swiftc`，无 SwiftUI 宏插件依赖，因此视图内不使用 `@State`，界面状态统一由 `AppState`（压缩包窗口和压缩窗口分别是 `ArchiveSession`、`CompressSession`）管理。
 
 ---
 

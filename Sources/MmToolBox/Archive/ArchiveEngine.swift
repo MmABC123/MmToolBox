@@ -5,16 +5,16 @@ import CArchive
 // Reading and extracting archives with the libarchive that ships in macOS: zip, 7z, rar, tar (plain,
 // gz, bz2, xz, zstd), iso, cpio, xar, cab and more. Nothing here touches the UI; it runs off the main thread.
 
-private let ARCHIVE_EOF: Int32 = 1
-private let ARCHIVE_OK: Int32 = 0
-private let ARCHIVE_RETRY: Int32 = -10
-private let ARCHIVE_WARN: Int32 = -20
-private let ARCHIVE_FATAL: Int32 = -30
+let ARCHIVE_EOF: Int32 = 1
+let ARCHIVE_OK: Int32 = 0
+let ARCHIVE_RETRY: Int32 = -10
+let ARCHIVE_WARN: Int32 = -20
+let ARCHIVE_FATAL: Int32 = -30
 
-private let AE_IFMT: mode_t = 0o170000
-private let AE_IFREG: mode_t = 0o100000
-private let AE_IFLNK: mode_t = 0o120000
-private let AE_IFDIR: mode_t = 0o040000
+let AE_IFMT: mode_t = 0o170000
+let AE_IFREG: mode_t = 0o100000
+let AE_IFLNK: mode_t = 0o120000
+let AE_IFDIR: mode_t = 0o040000
 
 /// One entry of an archive, as listed.
 struct ArchiveItem: Sendable {
