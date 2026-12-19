@@ -45,6 +45,8 @@ struct ArchiveItem: Sendable {
 struct ArchiveListing: Sendable {
     let formatName: String
     let items: [ArchiveItem]
+    /// A lone compressed file (notes.txt.gz) rather than an archive: one item, read in libarchive's raw mode.
+    var isSingleFile = false
     var hasEncryptedItems: Bool { items.contains(where: \.isEncrypted) }
 }
 
@@ -89,6 +91,49 @@ enum ArchiveEngine {
     // MARK: - Listing
 
     static func list(_ url: URL, password: String?, cancel: CancelToken) throws -> ArchiveListing {
+        do {
+            return try listArchive(url, password: password, cancel: cancel)
+        } catch ArchiveFailure.unreadable(let message) {
+            // Not an archive libarchive knows. If it's one compressed file (.gz, .bz2, .xz, .Z, .lz, .lzma),
+            // show that file; otherwise report the original error.
+            do {
+                return try listSingleFile(url, cancel: cancel)
+            } catch ArchiveFailure.cancelled {
+                throw ArchiveFailure.cancelled
+            } catch {
+                throw ArchiveFailure.unreadable(message)
+            }
+        }
+    }
+
+    /// Reads the whole stream once to learn its unpacked size, so the list and the progress bar have one.
+    private static func listSingleFile(_ url: URL, cancel: CancelToken) throws -> ArchiveListing {
+        let reader = try Reader(url: url, password: nil, singleFile: true)
+        // Filter 0 is the outermost decompressor; a plain file has only the pass-through "none" filter.
+        guard archive_filter_count(reader.handle) > 1, try reader.nextEntry() != nil else {
+            throw ArchiveFailure.unreadable("not a compressed file")
+        }
+        var size: Int64 = 0
+        while true {
+            var buffer: UnsafeRawPointer?
+            var length = 0
+            var offset: Int64 = 0
+            let status = archive_read_data_block(reader.handle, &buffer, &length, &offset)
+            if status == ARCHIVE_EOF { break }
+            if status < ARCHIVE_WARN { throw reader.failure() }
+            size = max(size, offset + Int64(length))
+            if cancel.isCancelled { throw ArchiveFailure.cancelled }
+        }
+        let filter = archive_filter_name(reader.handle, 0).map { String(cString: $0) } ?? "compressed"
+        // “notes.txt.gz” → “notes.txt”; a name without an extension gets “.out”.
+        let name = url.pathExtension.isEmpty ? url.lastPathComponent + ".out" : url.deletingPathExtension().lastPathComponent
+        let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        let item = ArchiveItem(index: 0, components: [name], kind: .file, size: size, modified: modified,
+                               permissions: 0o644, linkTarget: nil, isEncrypted: false)
+        return ArchiveListing(formatName: filter, items: [item], isSingleFile: true)
+    }
+
+    private static func listArchive(_ url: URL, password: String?, cancel: CancelToken) throws -> ArchiveListing {
         let reader = try Reader(url: url, password: password)
         struct Raw {
             var path: [UInt8]
@@ -162,7 +207,7 @@ enum ArchiveEngine {
     /// so no file is ever written through one.
     static func extract(_ url: URL, listing: ArchiveListing, targets: [Int: URL], password: String?,
                         cancel: CancelToken, progress: (Int64) -> Void) throws -> ExtractionReport {
-        let reader = try Reader(url: url, password: password)
+        let reader = try Reader(url: url, password: password, singleFile: listing.isSingleFile)
         let quarantine = quarantineData(of: url)
         var report = ExtractionReport()
         var remaining = targets.count
@@ -346,12 +391,16 @@ enum ArchiveEngine {
         let handle: OpaquePointer
         private let password: String?
 
-        init(url: URL, password: String?) throws {
+        init(url: URL, password: String?, singleFile: Bool = false) throws {
             guard let handle = archive_read_new() else { throw ArchiveFailure.unreadable("libarchive") }
             self.handle = handle
             self.password = password
             archive_read_support_filter_all(handle)
-            archive_read_support_format_all(handle)
+            if singleFile {
+                archive_read_support_format_raw(handle)
+            } else {
+                archive_read_support_format_all(handle)
+            }
             if let password, !password.isEmpty {
                 archive_read_add_passphrase(handle, password)
             }

@@ -33,7 +33,7 @@ struct ToolboxSection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("zip · 7z · rar · tar · gz · bz2 · xz · iso")
+        .help("zip · 7z · rar · tar · gz · bz2 · xz · iso · pkg · cab")
         .sketchBorder(isTargeted ? theme.accent : theme.border, id: "toolbox.archive",
                       lineWidth: isTargeted ? 1.2 : 0.9, dashed: true,
                       fill: isTargeted ? theme.selectionFill : nil)
